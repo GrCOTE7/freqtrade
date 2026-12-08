@@ -20,6 +20,9 @@ services:
     #   dockerfile: "./docker/Dockerfile.custom"
     restart: unless-stopped
     container_name: freqtrade
+    # Pass TZ=Europe/Paris (and anything else in user_data/.env) to the container
+    env_file:
+      - "./user_data/.env"
     volumes:
       - "./user_data:/freqtrade/user_data"
     # Expose api on port 8080 (localhost only)
@@ -28,9 +31,9 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
     # Default command used when running `docker compose up`
+    # The strategy is read from user_data/config.json ("strategy": "Str001")
     command: >
       trade
       --logfile /freqtrade/user_data/logs/freqtrade.log
-      --db-url sqlite:////freqtrade/user_data/tradesv3.sqlite
+      --db-url sqlite:////freqtrade/user_data/tradesv3.dryrun.sqlite
       --config /freqtrade/user_data/config.json
-      --strategy SampleStrategy
