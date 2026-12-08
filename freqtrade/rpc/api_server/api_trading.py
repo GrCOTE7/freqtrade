@@ -71,18 +71,14 @@ def mix_tags(pair: str | None = None, rpc: RPC = Depends(get_rpc)):
     return rpc._rpc_mix_tag_performance(pair)
 
 
-@router.get(
-    "/performance", response_model=list[PerformanceEntry], tags=["Trading-info"]
-)
+@router.get("/performance", response_model=list[PerformanceEntry], tags=["Trading-info"])
 def performance(rpc: RPC = Depends(get_rpc)):
     return rpc._rpc_performance()
 
 
 @router.get("/profit", response_model=Profit, tags=["Trading-info"])
 def profit(rpc: RPC = Depends(get_rpc), config=Depends(get_config)):
-    return rpc._rpc_trade_statistics(
-        config["stake_currency"], config.get("fiat_display_currency")
-    )
+    return rpc._rpc_trade_statistics(config["stake_currency"], config.get("fiat_display_currency"))
 
 
 @router.get("/profit_all", response_model=ProfitAll, tags=["Trading-info"])
@@ -179,9 +175,7 @@ def status(rpc: RPC = Depends(get_rpc)):
 # on big databases. Correct response model: response_model=TradeResponse,
 @router.get("/trades", tags=["Trading-info", "Trades"])
 def trades(
-    limit: int = Query(
-        500, ge=1, description="Maximum number of different trades to return data"
-    ),
+    limit: int = Query(500, ge=1, description="Maximum number of different trades to return data"),
     offset: int = Query(0, ge=0, description="Number of trades to skip for pagination"),
     order_by_id: bool = Query(
         True,
@@ -205,30 +199,22 @@ def trades_delete(tradeid: int, rpc: RPC = Depends(get_rpc)):
     return rpc._rpc_delete(tradeid)
 
 
-@router.delete(
-    "/trades/{tradeid}/open-order", response_model=OpenTradeSchema, tags=["Trades"]
-)
+@router.delete("/trades/{tradeid}/open-order", response_model=OpenTradeSchema, tags=["Trades"])
 def trade_cancel_open_order(tradeid: int, rpc: RPC = Depends(get_rpc)):
     rpc._rpc_cancel_open_order(tradeid)
     return rpc._rpc_trade_status([tradeid])[0]
 
 
-@router.post(
-    "/trades/{tradeid}/reload", response_model=OpenTradeSchema, tags=["Trades"]
-)
+@router.post("/trades/{tradeid}/reload", response_model=OpenTradeSchema, tags=["Trades"])
 def trade_reload(tradeid: int, rpc: RPC = Depends(get_rpc)):
     rpc._rpc_reload_trade_from_exchange(tradeid)
     return rpc._rpc_trade_status([tradeid])[0]
 
 
-@router.get(
-    "/trades/open/custom-data", response_model=list[ListCustomData], tags=["Trades"]
-)
+@router.get("/trades/open/custom-data", response_model=list[ListCustomData], tags=["Trades"])
 def list_open_trades_custom_data(
     key: str | None = Query(None, description="Optional key to filter data"),
-    limit: int = Query(
-        100, ge=1, description="Maximum number of different trades to return data"
-    ),
+    limit: int = Query(100, ge=1, description="Maximum number of different trades to return data"),
     offset: int = Query(0, ge=0, description="Number of trades to skip for pagination"),
     rpc: RPC = Depends(get_rpc),
 ):
@@ -248,9 +234,7 @@ def list_open_trades_custom_data(
     response_model=list[ListCustomData],
     tags=["Trades"],
 )
-def list_custom_data(
-    trade_id: int, key: str | None = Query(None), rpc: RPC = Depends(get_rpc)
-):
+def list_custom_data(trade_id: int, key: str | None = Query(None), rpc: RPC = Depends(get_rpc)):
     """
     Fetch custom data for a specific trade.
     If a key is provided, it will be used to filter data accordingly.
@@ -305,9 +289,7 @@ def forceexit(payload: ForceExitPayload, rpc: RPC = Depends(get_rpc)):
     )
 
 
-@router.get(
-    "/blacklist", response_model=BlacklistResponse, tags=["Trading-info", "Pairlist"]
-)
+@router.get("/blacklist", response_model=BlacklistResponse, tags=["Trading-info", "Pairlist"])
 def blacklist(rpc: RPC = Depends(get_rpc)):
     return rpc._rpc_blacklist()
 
@@ -318,17 +300,13 @@ def blacklist_post(payload: BlacklistPayload, rpc: RPC = Depends(get_rpc)):
 
 
 @router.delete("/blacklist", response_model=BlacklistResponse, tags=["Pairlist"])
-def blacklist_delete(
-    pairs_to_delete: list[str] = Query([]), rpc: RPC = Depends(get_rpc)
-):
+def blacklist_delete(pairs_to_delete: list[str] = Query([]), rpc: RPC = Depends(get_rpc)):
     """Provide a list of pairs to delete from the blacklist"""
 
     return rpc._rpc_blacklist_delete(pairs_to_delete)
 
 
-@router.get(
-    "/whitelist", response_model=WhitelistResponse, tags=["Trading-info", "Pairlist"]
-)
+@router.get("/whitelist", response_model=WhitelistResponse, tags=["Trading-info", "Pairlist"])
 def whitelist(rpc: RPC = Depends(get_rpc)):
     return rpc._rpc_whitelist()
 
@@ -378,9 +356,7 @@ def reload_config(rpc: RPC = Depends(get_rpc)):
 
 
 @router.get("/pair_candles", response_model=PairHistory, tags=["Candle data"])
-def pair_candles(
-    pair: str, timeframe: str, limit: int | None = None, rpc: RPC = Depends(get_rpc)
-):
+def pair_candles(pair: str, timeframe: str, limit: int | None = None, rpc: RPC = Depends(get_rpc)):
     return rpc._rpc_analysed_dataframe(pair, timeframe, limit, None)
 
 

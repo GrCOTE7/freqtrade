@@ -71,10 +71,8 @@ class BasePyTorchClassifier(BasePyTorchModel):
 
         dk.data_dictionary["prediction_features"] = filtered_df
 
-        dk.data_dictionary["prediction_features"], outliers, _ = (
-            dk.feature_pipeline.transform(
-                dk.data_dictionary["prediction_features"], outlier_check=True
-            )
+        dk.data_dictionary["prediction_features"], outliers, _ = dk.feature_pipeline.transform(
+            dk.data_dictionary["prediction_features"], outlier_check=True
         )
 
         x = self.data_convertor.convert_x(
@@ -159,9 +157,7 @@ class BasePyTorchClassifier(BasePyTorchModel):
 
         return self.class_names
 
-    def train(
-        self, unfiltered_df: DataFrame, pair: str, dk: FreqaiDataKitchen, **kwargs
-    ) -> Any:
+    def train(self, unfiltered_df: DataFrame, pair: str, dk: FreqaiDataKitchen, **kwargs) -> Any:
         """
         Filter the training data and train a model to it. Train makes heavy use of the datakitchen
         for storing, saving, loading, and analyzing the data.
@@ -170,9 +166,7 @@ class BasePyTorchClassifier(BasePyTorchModel):
         :model: Trained model which can be used to inference (self.predict)
         """
 
-        logger.info(
-            f"-------------------- Starting training {pair} --------------------"
-        )
+        logger.info(f"-------------------- Starting training {pair} --------------------")
 
         start_time = time()
 

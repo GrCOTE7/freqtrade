@@ -42,9 +42,7 @@ def test_interest(exchange, interest_rate, hours, expected):
 
 
 def test_interest_exception():
-    with pytest.raises(
-        OperationalException, match=r"Leverage not available on .* with freqtrade"
-    ):
+    with pytest.raises(OperationalException, match=r"Leverage not available on .* with freqtrade"):
         interest(
             exchange_name="poloniex",
             borrowed=FtPrecise(60.0),

@@ -33,9 +33,7 @@ def start_create_userdir(args: dict[str, Any]) -> None:
         sys.exit(1)
 
 
-def deploy_new_strategy(
-    strategy_name: str, strategy_path: Path, subtemplate: str
-) -> None:
+def deploy_new_strategy(strategy_name: str, strategy_path: Path, subtemplate: str) -> None:
     """
     Deploy new strategy from template to strategy_path
     """

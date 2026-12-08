@@ -72,9 +72,7 @@ def test_fiat_convert_unsupported_crypto(mocker, caplog):
         return_value=[],
     )
     fiat_convert = CryptoToFiatConverter({})
-    assert (
-        fiat_convert._find_price(crypto_symbol="CRYPTO_123", fiat_symbol="EUR") == 0.0
-    )
+    assert fiat_convert._find_price(crypto_symbol="CRYPTO_123", fiat_symbol="EUR") == 0.0
     assert log_has("unsupported crypto-symbol CRYPTO_123 - returning 0.0", caplog)
 
 
@@ -213,14 +211,10 @@ def test_convert_amount(mocker):
     )
 
     fiat_convert = CryptoToFiatConverter({})
-    result = fiat_convert.convert_amount(
-        crypto_amount=1.23, crypto_symbol="BTC", fiat_symbol="USD"
-    )
+    result = fiat_convert.convert_amount(crypto_amount=1.23, crypto_symbol="BTC", fiat_symbol="USD")
     assert result == 15184.35
 
-    result = fiat_convert.convert_amount(
-        crypto_amount=1.23, crypto_symbol="BTC", fiat_symbol="BTC"
-    )
+    result = fiat_convert.convert_amount(crypto_amount=1.23, crypto_symbol="BTC", fiat_symbol="BTC")
     assert result == 1.23
 
     result = fiat_convert.convert_amount(

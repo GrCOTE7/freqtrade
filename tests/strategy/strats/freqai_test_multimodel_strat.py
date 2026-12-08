@@ -39,9 +39,7 @@ class freqai_test_multimodel_strat(IStrategy):
     linear_roi_offset = DecimalParameter(
         0.00, 0.02, default=0.005, space="sell", optimize=False, load=True
     )
-    max_roi_time_long = IntParameter(
-        0, 800, default=400, space="sell", optimize=False, load=True
-    )
+    max_roi_time_long = IntParameter(0, 800, default=400, space="sell", optimize=False, load=True)
 
     def feature_engineering_expand_all(
         self, dataframe: DataFrame, period: int, metadata: dict, **kwargs
@@ -52,18 +50,14 @@ class freqai_test_multimodel_strat(IStrategy):
 
         return dataframe
 
-    def feature_engineering_expand_basic(
-        self, dataframe: DataFrame, metadata: dict, **kwargs
-    ):
+    def feature_engineering_expand_basic(self, dataframe: DataFrame, metadata: dict, **kwargs):
         dataframe["%-pct-change"] = dataframe["close"].pct_change()
         dataframe["%-raw_volume"] = dataframe["volume"]
         dataframe["%-raw_price"] = dataframe["close"]
 
         return dataframe
 
-    def feature_engineering_standard(
-        self, dataframe: DataFrame, metadata: dict, **kwargs
-    ):
+    def feature_engineering_standard(self, dataframe: DataFrame, metadata: dict, **kwargs):
         dataframe["%-day_of_week"] = dataframe["date"].dt.day_of_week
         dataframe["%-hour_of_day"] = dataframe["date"].dt.hour
 
@@ -97,12 +91,8 @@ class freqai_test_multimodel_strat(IStrategy):
 
         dataframe = self.freqai.start(dataframe, metadata, self)
 
-        dataframe["target_roi"] = (
-            dataframe["&-s_close_mean"] + dataframe["&-s_close_std"] * 1.25
-        )
-        dataframe["sell_roi"] = (
-            dataframe["&-s_close_mean"] - dataframe["&-s_close_std"] * 1.25
-        )
+        dataframe["target_roi"] = dataframe["&-s_close_mean"] + dataframe["&-s_close_std"] * 1.25
+        dataframe["sell_roi"] = dataframe["&-s_close_mean"] - dataframe["&-s_close_std"] * 1.25
         return dataframe
 
     def populate_entry_trend(self, df: DataFrame, metadata: dict) -> DataFrame:

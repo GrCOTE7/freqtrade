@@ -38,9 +38,7 @@ class ShuffleFilter(IPairList):
             logger.info(f"Backtesting mode detected, applying seed value: {self._seed}")
 
         self._random = random.Random(self._seed)  # noqa: S311
-        self._shuffle_freq: ShuffleValues = self._pairlistconfig.get(
-            "shuffle_frequency", "candle"
-        )
+        self._shuffle_freq: ShuffleValues = self._pairlistconfig.get("shuffle_frequency", "candle")
         if self._shuffle_freq not in ("candle", "iteration"):
             raise OperationalException(
                 f"{self.name}: `shuffle_frequency` not configured correctly "

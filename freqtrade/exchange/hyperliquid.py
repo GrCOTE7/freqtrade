@@ -208,9 +208,7 @@ class Hyperliquid(Exchange):
                     logger.error(f"Could not fetch balance for HIP-3 DEX '{dex}': {e}")
 
             if dexes:
-                self._log_exchange_response(
-                    "fetch_balance", balances, add_info="combined"
-                )
+                self._log_exchange_response("fetch_balance", balances, add_info="combined")
         return balances
 
     def fetch_positions(
@@ -225,9 +223,7 @@ class Hyperliquid(Exchange):
             except Exception as e:
                 logger.error(f"Could not fetch positions from HIP-3 DEX '{dex}': {e}")
         if dexes:
-            self._log_exchange_response(
-                "fetch_positions", positions, add_info="combined"
-            )
+            self._log_exchange_response("fetch_positions", positions, add_info="combined")
         return positions
 
     def get_max_leverage(self, pair: str, stake_amount: float | None) -> float:
@@ -237,9 +233,7 @@ class Hyperliquid(Exchange):
         else:
             return 1.0
 
-    def _lev_prep(
-        self, pair: str, leverage: float, side: BuySell, accept_fail: bool = False
-    ):
+    def _lev_prep(self, pair: str, leverage: float, side: BuySell, accept_fail: bool = False):
         if self.trading_mode != TradingMode.SPOT:
             # Hyperliquid expects leverage to be an int
             leverage = int(leverage)
@@ -300,9 +294,7 @@ class Hyperliquid(Exchange):
             # Docs: margin_available (cross) = account_value - maintenance_margin_required
             margin_available = wallet_balance - maintenance_margin_required
         else:
-            raise OperationalException(
-                "Unsupported margin mode for liquidation price calculation"
-            )
+            raise OperationalException("Unsupported margin mode for liquidation price calculation")
 
         # Docs: The maintenance margin is half of the initial margin at max leverage
         # The docs don't explicitly specify maintenance leverage, but this works.
@@ -341,9 +333,7 @@ class Hyperliquid(Exchange):
         # Hyperliquid does not have fetchFundingHistory
         if self.trading_mode == TradingMode.FUTURES:
             try:
-                return self._fetch_and_calculate_funding_fees(
-                    pair, amount, is_short, open_date
-                )
+                return self._fetch_and_calculate_funding_fees(pair, amount, is_short, open_date)
             except ExchangeError:
                 logger.warning(f"Could not update funding fees for {pair}.")
         return 0.0
@@ -377,9 +367,7 @@ class Hyperliquid(Exchange):
                     else None
                 )
                 # Fill lastTradeTimestamp - used to set filled date
-                order["lastTradeTimestamp"] = max(
-                    t.get("timestamp") or 0 for t in trades
-                )
+                order["lastTradeTimestamp"] = max(t.get("timestamp") or 0 for t in trades)
                 if total_amount < order["filled"]:
                     # ccxt derives filled as origSz - sz, which reports the full order size
                     # for reduce-only orders capped by a smaller position.
@@ -388,9 +376,7 @@ class Hyperliquid(Exchange):
                     order["remaining"] = order["amount"] - total_amount
         return order
 
-    def fetch_order(
-        self, order_id: str, pair: str, params: dict | None = None
-    ) -> CcxtOrder:
+    def fetch_order(self, order_id: str, pair: str, params: dict | None = None) -> CcxtOrder:
         order = super().fetch_order(order_id, pair, params)
 
         order = self._adjust_hyperliquid_order(order)

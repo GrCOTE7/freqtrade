@@ -88,9 +88,7 @@ def process_temporary_deprecated_settings(config: Config) -> None:
         "ignore_buying_expired_candle_after",
     )
 
-    process_deprecated_setting(
-        config, None, "forcebuy_enable", None, "force_entry_enable"
-    )
+    process_deprecated_setting(config, None, "forcebuy_enable", None, "force_entry_enable")
 
     # New settings
     if config.get("telegram"):
@@ -137,18 +135,14 @@ def process_temporary_deprecated_settings(config: Config) -> None:
             "entry_cancel",
         )
     if config.get("webhook"):
-        process_deprecated_setting(
-            config, "webhook", "webhookbuy", "webhook", "webhookentry"
-        )
+        process_deprecated_setting(config, "webhook", "webhookbuy", "webhook", "webhookentry")
         process_deprecated_setting(
             config, "webhook", "webhookbuycancel", "webhook", "webhookentrycancel"
         )
         process_deprecated_setting(
             config, "webhook", "webhookbuyfill", "webhook", "webhookentryfill"
         )
-        process_deprecated_setting(
-            config, "webhook", "webhooksell", "webhook", "webhookexit"
-        )
+        process_deprecated_setting(config, "webhook", "webhooksell", "webhook", "webhookexit")
         process_deprecated_setting(
             config, "webhook", "webhooksellcancel", "webhook", "webhookexitcancel"
         )
@@ -158,12 +152,8 @@ def process_temporary_deprecated_settings(config: Config) -> None:
 
     # Legacy way - having them in experimental ...
 
-    process_removed_setting(
-        config, "experimental", "use_sell_signal", None, "use_exit_signal"
-    )
-    process_removed_setting(
-        config, "experimental", "sell_profit_only", None, "exit_profit_only"
-    )
+    process_removed_setting(config, "experimental", "use_sell_signal", None, "use_exit_signal")
+    process_removed_setting(config, "experimental", "sell_profit_only", None, "exit_profit_only")
     process_removed_setting(
         config,
         "experimental",
@@ -172,12 +162,8 @@ def process_temporary_deprecated_settings(config: Config) -> None:
         "ignore_roi_if_entry_signal",
     )
 
-    process_removed_setting(
-        config, "ask_strategy", "use_sell_signal", None, "use_exit_signal"
-    )
-    process_removed_setting(
-        config, "ask_strategy", "sell_profit_only", None, "exit_profit_only"
-    )
+    process_removed_setting(config, "ask_strategy", "use_sell_signal", None, "use_exit_signal")
+    process_removed_setting(config, "ask_strategy", "sell_profit_only", None, "exit_profit_only")
     process_removed_setting(
         config, "ask_strategy", "sell_profit_offset", None, "exit_profit_offset"
     )

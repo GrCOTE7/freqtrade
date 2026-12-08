@@ -259,9 +259,7 @@ def test_get_starting_balance(
 
     freqtrade = get_patched_freqtradebot(mocker, default_conf)
 
-    assert freqtrade.wallets.get_starting_balance() == expected * (
-        1 if available_capital else 0.99
-    )
+    assert freqtrade.wallets.get_starting_balance() == expected * (1 if available_capital else 0.99)
 
 
 def test_sync_wallet_futures_live(mocker, default_conf):
@@ -396,9 +394,7 @@ def test_sync_wallet_futures_live(mocker, default_conf):
 
 
 @pytest.mark.parametrize("includes_upnl", [True, False])
-def test_sync_wallet_futures_live_unrealized_pnl(
-    mocker, default_conf_usdt, includes_upnl
-):
+def test_sync_wallet_futures_live_unrealized_pnl(mocker, default_conf_usdt, includes_upnl):
 
     # Wallet.total for the stake currency must never contain the unrealized PnL of open
     # positions - exchanges reporting account equity get normalized back to wallet balance.
@@ -429,9 +425,7 @@ def test_sync_wallet_futures_live_unrealized_pnl(
     ]
     mocker.patch.multiple(
         EXMS,
-        get_balances=MagicMock(
-            return_value={"USDT": {"free": 850, "used": 150, "total": 1017.5}}
-        ),
+        get_balances=MagicMock(return_value={"USDT": {"free": 850, "used": 150, "total": 1017.5}}),
         fetch_positions=MagicMock(return_value=mock_result),
         balance_includes_unrealized_pnl=MagicMock(return_value=includes_upnl),
     )
@@ -457,9 +451,7 @@ def test_sync_wallet_futures_live_no_positions_unchanged(mocker, default_conf_us
     default_conf_usdt["margin_mode"] = "isolated"
     mocker.patch.multiple(
         EXMS,
-        get_balances=MagicMock(
-            return_value={"USDT": {"free": 1000, "used": 0, "total": 1000}}
-        ),
+        get_balances=MagicMock(return_value={"USDT": {"free": 1000, "used": 0, "total": 1000}}),
         fetch_positions=MagicMock(return_value=[]),
         balance_includes_unrealized_pnl=MagicMock(return_value=True),
     )
@@ -548,8 +540,7 @@ def test_sync_wallet_dry(mocker, default_conf_usdt, fee):
 
     assert (
         freqtrade.wallets.get_starting_balance()
-        == default_conf_usdt["dry_run_wallet"]
-        * default_conf_usdt["tradable_balance_ratio"]
+        == default_conf_usdt["dry_run_wallet"] * default_conf_usdt["tradable_balance_ratio"]
     )
     total = freqtrade.wallets.get_total("LTC")
     free = freqtrade.wallets.get_free("LTC")
@@ -796,9 +787,7 @@ def test_dry_run_wallet_initialization(mocker, default_conf_usdt, config, wallet
         },
     )
     # Without position, collateral will be the same as free
-    assert freqtrade.wallets.get_collateral() == freqtrade.wallets.get_free(
-        stake_currency
-    )
+    assert freqtrade.wallets.get_collateral() == freqtrade.wallets.get_free(stake_currency)
     freqtrade.execute_entry("NEO/USDT", 100.0)
 
     # Update wallets and verify NEO is now included
@@ -809,17 +798,13 @@ def test_dry_run_wallet_initialization(mocker, default_conf_usdt, config, wallet
         assert freqtrade.wallets._wallets["NEO"].total == 45.04504504  # 100 USDT / 0.22
         assert freqtrade.wallets._wallets["NEO"].used == 0.0
         assert freqtrade.wallets._wallets["NEO"].free == 45.04504504
-        assert freqtrade.wallets.get_collateral() == freqtrade.wallets.get_free(
-            stake_currency
-        )
+        assert freqtrade.wallets.get_collateral() == freqtrade.wallets.get_free(stake_currency)
         # Verify USDT wallet was reduced by trade amount
         assert (
             pytest.approx(freqtrade.wallets._wallets[stake_currency].total)
             == wallets[stake_currency]["total"] - 100.0
         )
-        assert (
-            len(freqtrade.wallets._wallets) == len(wallets) + 1
-        )  # Original wallets + NEO
+        assert len(freqtrade.wallets._wallets) == len(wallets) + 1  # Original wallets + NEO
     else:
         # Futures mode
         assert "NEO" not in freqtrade.wallets._wallets
@@ -859,9 +844,7 @@ def test_record_wallet_state_stores_wallet_history(mocker, default_conf_usdt):
     mocker.patch.object(
         freqtrade.exchange,
         "get_conversion_rate",
-        side_effect=lambda currency, *args, **kwargs: conversion_rates.get(
-            currency, 1.0
-        ),
+        side_effect=lambda currency, *args, **kwargs: conversion_rates.get(currency, 1.0),
     )
     mocker.patch(
         "freqtrade.persistence.trade_model.Trade.get_open_trades",

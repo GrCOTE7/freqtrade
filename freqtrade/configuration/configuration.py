@@ -120,9 +120,7 @@ class Configuration:
         from freqtrade.exchange.check_exchange import check_exchange
 
         # Check if the exchange set by the user is supported
-        check_exchange(
-            config, config.get("experimental", {}).get("block_bad_exchanges", True)
-        )
+        check_exchange(config, config.get("experimental", {}).get("block_bad_exchanges", True))
 
         self._resolve_pairs_list(config)
 
@@ -138,11 +136,7 @@ class Configuration:
         # Log level
         if "verbosity" not in config or self.args.get("verbosity") is not None:
             config.update(
-                {
-                    "verbosity": safe_value_fallback(
-                        self.args, "verbosity", default_value=0
-                    )
-                }
+                {"verbosity": safe_value_fallback(self.args, "verbosity", default_value=0)}
             )
 
         if self.args.get("logfile"):
@@ -224,9 +218,7 @@ class Configuration:
             config.update({"user_data_dir": str(Path.cwd() / "user_data")})
 
         # reset to user_data_dir so this contains the absolute path.
-        config["user_data_dir"] = create_userdata_dir(
-            config["user_data_dir"], create_dir=False
-        )
+        config["user_data_dir"] = create_userdata_dir(config["user_data_dir"], create_dir=False)
         logger.info("Using user-data directory: %s ...", config["user_data_dir"])
 
         config.update({"datadir": create_datadir(config, self.args.get("datadir"))})
@@ -477,9 +469,7 @@ class Configuration:
         config["candle_type_def"] = CandleType.get_default(
             config.get("trading_mode", "spot") or "spot"
         )
-        config["trading_mode"] = TradingMode(
-            config.get("trading_mode", "spot") or "spot"
-        )
+        config["trading_mode"] = TradingMode(config.get("trading_mode", "spot") or "spot")
         config["margin_mode"] = MarginMode(config.get("margin_mode", "") or "")
         self._args_to_config(
             config, argname="candle_types", logstring="Detected --candle-types: {}"
@@ -508,9 +498,7 @@ class Configuration:
         ]
         self._args_to_config_loop(config, configurations)
 
-    def _args_to_config_loop(
-        self, config, configurations: list[tuple[str, str]]
-    ) -> None:
+    def _args_to_config_loop(self, config, configurations: list[tuple[str, str]]) -> None:
         for argname, logstring in configurations:
             self._args_to_config(config, argname=argname, logstring=logstring)
 
@@ -523,9 +511,7 @@ class Configuration:
 
         if not self.runmode:
             # Handle real mode, infer dry/live from config
-            self.runmode = (
-                RunMode.DRY_RUN if config.get("dry_run", True) else RunMode.LIVE
-            )
+            self.runmode = RunMode.DRY_RUN if config.get("dry_run", True) else RunMode.LIVE
             logger.info(f"Runmode set to {self.runmode.value}.")
 
         config.update({"runmode": self.runmode})
@@ -567,9 +553,7 @@ class Configuration:
             else:
                 logger.info(logstring.format(config[argname]))
             if deprecated_msg:
-                warnings.warn(
-                    f"DEPRECATED: {deprecated_msg}", DeprecationWarning, stacklevel=1
-                )
+                warnings.warn(f"DEPRECATED: {deprecated_msg}", DeprecationWarning, stacklevel=1)
 
     def _resolve_pairs_list(self, config: Config) -> None:
         """
@@ -590,9 +574,7 @@ class Configuration:
             # Download pairs from the pairs file if no config is specified
             # or if pairs file is specified explicitly
             if not pairs_file.exists():
-                raise OperationalException(
-                    f'No pairs file found with path "{pairs_file}".'
-                )
+                raise OperationalException(f'No pairs file found with path "{pairs_file}".')
             config["pairs"] = load_file(pairs_file)
             if isinstance(config["pairs"], list):
                 config["pairs"].sort()

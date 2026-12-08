@@ -63,9 +63,7 @@ def freqai_conf(default_conf, tmp_path):
             "config_files": [Path("config_examples", "config_freqai.example.json")],
         }
     )
-    freqaiconf["exchange"].update(
-        {"pair_whitelist": ["ADA/BTC", "DASH/BTC", "ETH/BTC", "LTC/BTC"]}
-    )
+    freqaiconf["exchange"].update({"pair_whitelist": ["ADA/BTC", "DASH/BTC", "ETH/BTC", "LTC/BTC"]})
     return freqaiconf
 
 
@@ -168,9 +166,7 @@ def make_unfiltered_dataframe(mocker, freqai_conf):
     for i in range(5):
         unfiltered_dataframe[f"constant_{i}"] = i
 
-    unfiltered_dataframe = freqai.dk.slice_dataframe(
-        new_timerange, unfiltered_dataframe
-    )
+    unfiltered_dataframe = freqai.dk.slice_dataframe(new_timerange, unfiltered_dataframe)
 
     return freqai, unfiltered_dataframe
 
@@ -202,9 +198,7 @@ def make_data_dictionary(mocker, freqai_conf):
         strategy, corr_dataframes, base_dataframes, freqai.dk.pair
     )
 
-    unfiltered_dataframe = freqai.dk.slice_dataframe(
-        new_timerange, unfiltered_dataframe
-    )
+    unfiltered_dataframe = freqai.dk.slice_dataframe(new_timerange, unfiltered_dataframe)
 
     freqai.dk.find_features(unfiltered_dataframe)
 
@@ -215,9 +209,7 @@ def make_data_dictionary(mocker, freqai_conf):
         training_filter=True,
     )
 
-    data_dictionary = freqai.dk.make_train_test_datasets(
-        features_filtered, labels_filtered
-    )
+    data_dictionary = freqai.dk.make_train_test_datasets(features_filtered, labels_filtered)
 
     data_dictionary = freqai.dk.normalize_data(data_dictionary)
 
@@ -251,9 +243,7 @@ def get_freqai_analyzed_dataframe(mocker, freqaiconf):
     sub_timerange = TimeRange.parse_timerange("20180111-20180114")
     corr_df, base_df = freqai.dk.get_base_and_corr_dataframes(sub_timerange, "LTC/BTC")
 
-    return freqai.dk.use_strategy_to_populate_indicators(
-        strategy, corr_df, base_df, "LTC/BTC"
-    )
+    return freqai.dk.use_strategy_to_populate_indicators(strategy, corr_df, base_df, "LTC/BTC")
 
 
 def get_ready_to_train(mocker, freqaiconf):

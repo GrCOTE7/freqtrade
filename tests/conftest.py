@@ -134,14 +134,11 @@ def generate_trades_history(n_rows, start_date: datetime | None = None, days=5):
     _start_timestamp = start_date.timestamp()
     _end_timestamp = pd.to_datetime(end_date).timestamp()
 
-    random_timestamps_in_seconds = np.random.uniform(
-        _start_timestamp, _end_timestamp, n_rows
-    )
+    random_timestamps_in_seconds = np.random.uniform(_start_timestamp, _end_timestamp, n_rows)
     timestamp = pd.to_datetime(random_timestamps_in_seconds, unit="s")
 
     trade_id = [
-        f"a{np.random.randint(1e6, 1e7 - 1)}cd{np.random.randint(100, 999)}"
-        for _ in range(n_rows)
+        f"a{np.random.randint(1e6, 1e7 - 1)}cd{np.random.randint(100, 999)}" for _ in range(n_rows)
     ]
 
     side = np.random.choice(["buy", "sell"], n_rows)
@@ -189,14 +186,10 @@ def generate_test_data(
     else:
         tf_mins = timeframe_to_minutes(timeframe)
         if tf_mins >= 1:
-            date = pd.date_range(
-                start, periods=size, freq=f"{tf_mins}min", tz="UTC", unit="ms"
-            )
+            date = pd.date_range(start, periods=size, freq=f"{tf_mins}min", tz="UTC", unit="ms")
         else:
             tf_secs = timeframe_to_seconds(timeframe)
-            date = pd.date_range(
-                start, periods=size, freq=f"{tf_secs}s", tz="UTC", unit="ms"
-            )
+            date = pd.date_range(start, periods=size, freq=f"{tf_secs}s", tz="UTC", unit="ms")
     df = pd.DataFrame(
         {
             "date": date,
@@ -211,15 +204,11 @@ def generate_test_data(
     return df
 
 
-def generate_test_data_raw(
-    timeframe: str, size: int, start: str = "2020-07-05", random_seed=42
-):
+def generate_test_data_raw(timeframe: str, size: int, start: str = "2020-07-05", random_seed=42):
     """Generates data in the ohlcv format used by ccxt"""
     df = generate_test_data(timeframe, size, start, random_seed)
     df["date"] = df.loc[:, "date"].dt.as_unit("ms").astype("int64")
-    return [
-        list(x) for x in zip(*(df[x].values.tolist() for x in df.columns), strict=False)
-    ]
+    return [list(x) for x in zip(*(df[x].values.tolist() for x in df.columns), strict=False)]
 
 
 def patched_configuration_load_config_file(mocker, config) -> None:
@@ -272,9 +261,7 @@ def patch_exchange(
     else:
         mocker.patch(f"{EXMS}.get_fee", return_value=0.0025)
         mocker.patch(f"{EXMS}._init_ccxt", MagicMock())
-        mocker.patch(
-            f"{EXMS}.timeframes", PropertyMock(return_value=["5m", "15m", "1h", "1d"])
-        )
+        mocker.patch(f"{EXMS}.timeframes", PropertyMock(return_value=["5m", "15m", "1h", "1d"]))
 
 
 def get_patched_exchange(
@@ -575,9 +562,7 @@ def patch_coingecko(mocker) -> None:
     :return: None
     """
 
-    tickermock = MagicMock(
-        return_value={"bitcoin": {"usd": 12345.0}, "ethereum": {"usd": 12345.0}}
-    )
+    tickermock = MagicMock(return_value={"bitcoin": {"usd": 12345.0}, "ethereum": {"usd": 12345.0}})
     listmock = MagicMock(
         return_value=[
             {

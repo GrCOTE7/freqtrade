@@ -111,14 +111,9 @@ class RecursiveAnalysisSubFunctions:
             )
             for strat in strategy_list:
                 for strategy_obj in strategy_objs:
-                    if (
-                        strategy_obj["name"] == strat
-                        and strategy_obj not in strategy_list
-                    ):
+                    if strategy_obj["name"] == strat and strategy_obj not in strategy_list:
                         if strategy_task is not None:
-                            progress.update(
-                                strategy_task, description=f"Analyzing {strat}"
-                            )
+                            progress.update(strategy_task, description=f"Analyzing {strat}")
                         RecursiveAnalysis_instances.append(
                             RecursiveAnalysisSubFunctions.initialize_single_recursive_analysis(
                                 config, strategy_obj, progress

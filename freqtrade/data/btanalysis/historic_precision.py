@@ -23,9 +23,9 @@ def get_tick_size_over_time(candles: DataFrame) -> Series:
             .str.extract(r"\.(\d*[1-9])")[0]
             .str.len()
         )
-    candles["max_count"] = candles[
-        ["open_count", "close_count", "high_count", "low_count"]
-    ].max(axis=1)
+    candles["max_count"] = candles[["open_count", "close_count", "high_count", "low_count"]].max(
+        axis=1
+    )
 
     candles1 = candles.set_index("date", drop=True)
     # Group by month and calculate the average number of significant digits

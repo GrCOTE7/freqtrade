@@ -54,9 +54,7 @@ class Worker:
         self.freqtrade = FreqtradeBot(self._config)
 
         internals_config = self._config.get("internals", {})
-        self._throttle_secs = internals_config.get(
-            "process_throttle_secs", PROCESS_THROTTLE_SECS
-        )
+        self._throttle_secs = internals_config.get("process_throttle_secs", PROCESS_THROTTLE_SECS)
         self._heartbeat_interval = internals_config.get("heartbeat_interval", 60)
 
         self._sd_notify = (
@@ -114,9 +112,7 @@ class Worker:
             # Ping systemd watchdog before sleeping in the stopped state
             self._notify("WATCHDOG=1\nSTATUS=State: STOPPED.")
 
-            self._throttle(
-                func=self._process_stopped, throttle_secs=self._throttle_secs
-            )
+            self._throttle(func=self._process_stopped, throttle_secs=self._throttle_secs)
 
         elif state in (State.RUNNING, State.PAUSED):
             state_str = "RUNNING" if state == State.RUNNING else "PAUSED"
@@ -229,9 +225,7 @@ class Worker:
         # Load and validate config and create new instance of the bot
         self._init(True)
 
-        self.freqtrade.notify_status(
-            f"{State(self.freqtrade.state)} after config reloaded"
-        )
+        self.freqtrade.notify_status(f"{State(self.freqtrade.state)} after config reloaded")
 
         # Tell systemd that we completed reconfiguration
         self._notify("READY=1")

@@ -281,9 +281,7 @@ def test_generate_backtest_stats(default_conf, testdatadir, tmp_path):
 
 
 def test_store_backtest_results(testdatadir, mocker):
-    dump_mock = mocker.patch(
-        "freqtrade.optimize.optimize_reports.bt_storage.file_dump_json"
-    )
+    dump_mock = mocker.patch("freqtrade.optimize.optimize_reports.bt_storage.file_dump_json")
     zip_mock = mocker.patch("freqtrade.optimize.optimize_reports.bt_storage.ZipFile")
     data = {"metadata": {}, "strategy": {}, "strategy_comparison": []}
     store_backtest_results(
@@ -295,9 +293,7 @@ def test_store_backtest_results(testdatadir, mocker):
     assert dump_mock.call_count == 2
     assert zip_mock.call_count == 1
     assert isinstance(dump_mock.call_args_list[0][0][0], Path)
-    assert str(dump_mock.call_args_list[0][0][0]).startswith(
-        str(testdatadir / "backtest-result")
-    )
+    assert str(dump_mock.call_args_list[0][0][0]).startswith(str(testdatadir / "backtest-result"))
 
     dump_mock.reset_mock()
     zip_mock.reset_mock()
@@ -311,9 +307,7 @@ def test_store_backtest_results(testdatadir, mocker):
     assert zip_mock.call_count == 1
     assert isinstance(dump_mock.call_args_list[0][0][0], Path)
     # result will be testdatadir / testresult-<timestamp>.json
-    assert str(dump_mock.call_args_list[0][0][0]).startswith(
-        str(testdatadir / "testresult")
-    )
+    assert str(dump_mock.call_args_list[0][0][0]).startswith(str(testdatadir / "testresult"))
 
 
 def test_store_backtest_results_real(tmp_path, caplog):
@@ -330,15 +324,10 @@ def test_store_backtest_results_real(tmp_path, caplog):
     zip_file = tmp_path / "backtest-result-2022_01_01_15_05_13.zip"
     assert zip_file.is_file()
     assert (tmp_path / "backtest-result-2022_01_01_15_05_13.meta.json").is_file()
-    assert not (
-        tmp_path / "backtest-result-2022_01_01_15_05_13_market_change.feather"
-    ).is_file()
+    assert not (tmp_path / "backtest-result-2022_01_01_15_05_13_market_change.feather").is_file()
     with ZipFile(zip_file, "r") as zipf:
         assert "backtest-result-2022_01_01_15_05_13.json" in zipf.namelist()
-        assert (
-            "backtest-result-2022_01_01_15_05_13_market_change.feather"
-            not in zipf.namelist()
-        )
+        assert "backtest-result-2022_01_01_15_05_13_market_change.feather" not in zipf.namelist()
     assert (tmp_path / LAST_BT_RESULT_FN).is_file()
     fn = get_latest_backtest_filename(tmp_path)
     assert fn == "backtest-result-2022_01_01_15_05_13.zip"
@@ -360,27 +349,18 @@ def test_store_backtest_results_real(tmp_path, caplog):
     zip_file = tmp_path / "backtest-result-2024_01_01_15_05_25.zip"
     assert zip_file.is_file()
     assert (tmp_path / "backtest-result-2024_01_01_15_05_25.meta.json").is_file()
-    assert not (
-        tmp_path / "backtest-result-2024_01_01_15_05_25_market_change.feather"
-    ).is_file()
+    assert not (tmp_path / "backtest-result-2024_01_01_15_05_25_market_change.feather").is_file()
 
     with ZipFile(zip_file, "r") as zipf:
         assert "backtest-result-2024_01_01_15_05_25.json" in zipf.namelist()
-        assert (
-            "backtest-result-2024_01_01_15_05_25_market_change.feather"
-            in zipf.namelist()
-        )
+        assert "backtest-result-2024_01_01_15_05_25_market_change.feather" in zipf.namelist()
         assert "backtest-result-2024_01_01_15_05_25_config.json" in zipf.namelist()
         # strategy file is copied to the zip file
         assert "backtest-result-2024_01_01_15_05_25_DefStrat.py" in zipf.namelist()
         # compare the content of the strategy file
-        with zipf.open(
-            "backtest-result-2024_01_01_15_05_25_DefStrat.py"
-        ) as strategy_file:
+        with zipf.open("backtest-result-2024_01_01_15_05_25_DefStrat.py") as strategy_file:
             strategy_content = strategy_file.read()
-            with (strategy_test_dir / "strategy_test_v3.py").open(
-                "rb"
-            ) as original_file:
+            with (strategy_test_dir / "strategy_test_v3.py").open("rb") as original_file:
                 original_content = original_file.read()
                 assert strategy_content == original_content
         assert "backtest-result-2024_01_01_15_05_25_DefStrat.py" in zipf.namelist()
@@ -422,9 +402,7 @@ def test_store_backtest_results_strategy_params(tmp_path):
     assert params["strategy_name"] == "DefStrat"
     assert params["ft_stratparam_v"] == 1
 
-    params_file.write_text(
-        '{"strategy_name": "DefStrat", "params": {"sell": {"x": 1}}}'
-    )
+    params_file.write_text('{"strategy_name": "DefStrat", "params": {"sell": {"x": 1}}}')
 
     # Used parameters take precedence over the parameter file
     store_backtest_results(
@@ -489,10 +467,7 @@ def test_write_read_backtest_candles(tmp_path):
             pickled_signal_candles = joblib.load(scp)
 
     assert pickled_signal_candles.keys() == candle_dict.keys()
-    assert (
-        pickled_signal_candles["DefStrat"].keys()
-        == pickled_signal_candles["DefStrat"].keys()
-    )
+    assert pickled_signal_candles["DefStrat"].keys() == pickled_signal_candles["DefStrat"].keys()
     assert pickled_signal_candles["DefStrat"]["UNITTEST/BTC"].equals(
         pickled_signal_candles["DefStrat"]["UNITTEST/BTC"]
     )
@@ -529,8 +504,7 @@ def test_generate_pair_metrics():
     assert len(pair_results) == 2
     assert pair_results[-1]["key"] == "TOTAL"
     assert (
-        pytest.approx(pair_results[-1]["profit_mean_pct"])
-        == pair_results[-1]["profit_mean"] * 100
+        pytest.approx(pair_results[-1]["profit_mean_pct"]) == pair_results[-1]["profit_mean"] * 100
     )
 
 
@@ -902,14 +876,10 @@ def test_generate_trade_signal_candles_no_preceding_candle():
             "open_date": [dates[0], dates[3] + pd.Timedelta(minutes=1)],
         }
     )
-    res = generate_trade_signal_candles(
-        {"UNITTEST/BTC": pairdf}, {"results": results}, "open_date"
-    )
+    res = generate_trade_signal_candles({"UNITTEST/BTC": pairdf}, {"results": results}, "open_date")
 
     # Only the second trade keeps a signal candle (candle 3); the first is dropped.
-    pd.testing.assert_frame_equal(
-        res["UNITTEST/BTC"], pairdf.iloc[[3]], check_dtype=False
-    )
+    pd.testing.assert_frame_equal(res["UNITTEST/BTC"], pairdf.iloc[[3]], check_dtype=False)
 
 
 def test_generate_rejected_signals():
@@ -921,9 +891,7 @@ def test_generate_rejected_signals():
         "UNITTEST/BTC": [(dates[2], "tag_a"), (dates[7], "tag_b"), (dates[7], "tag_c")],
         "NO_REJECTS/BTC": [],
     }
-    res = generate_rejected_signals(
-        {"UNITTEST/BTC": pairdf, "NO_REJECTS/BTC": pairdf}, rejected
-    )
+    res = generate_rejected_signals({"UNITTEST/BTC": pairdf, "NO_REJECTS/BTC": pairdf}, rejected)
 
     df = res["UNITTEST/BTC"]
     assert len(df) == 3

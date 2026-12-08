@@ -52,6 +52,4 @@ def start_conversion(strategy_obj, config):
     start = time.perf_counter()
     instance_strategy_updater.start(config, strategy_obj)
     elapsed = time.perf_counter() - start
-    print(
-        f"Conversion of {Path(strategy_obj['location']).name} took {elapsed:.1f} seconds."
-    )
+    print(f"Conversion of {Path(strategy_obj['location']).name} took {elapsed:.1f} seconds.")

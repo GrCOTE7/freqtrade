@@ -90,17 +90,13 @@ class FreqaiDataKitchen:
                     self.config["timerange"],
                     self.freqai_config.get("train_period_days", 0),
                 )
-                self.training_timeranges, self.backtesting_timeranges = (
-                    self.split_timerange(
-                        self.full_timerange,
-                        config["freqai"]["train_period_days"],
-                        config["freqai"]["backtest_period_days"],
-                    )
+                self.training_timeranges, self.backtesting_timeranges = self.split_timerange(
+                    self.full_timerange,
+                    config["freqai"]["train_period_days"],
+                    config["freqai"]["backtest_period_days"],
                 )
 
-        self.data["extra_returns_per_train"] = self.freqai_config.get(
-            "extra_returns_per_train", {}
-        )
+        self.data["extra_returns_per_train"] = self.freqai_config.get("extra_returns_per_train", {})
         if not self.freqai_config.get("data_kitchen_thread_count", 0):
             self.thread_count = max(int(psutil.cpu_count() * 2 - 2), 1)
         else:
@@ -146,10 +142,7 @@ class FreqaiDataKitchen:
         else:
             weights = np.ones(len(filtered_dataframe))
 
-        if (
-            self.freqai_config.get("data_split_parameters", {}).get("test_size", 0.1)
-            != 0
-        ):
+        if self.freqai_config.get("data_split_parameters", {}).get("test_size", 0.1) != 0:
             (
                 train_features,
                 test_features,
@@ -174,24 +167,18 @@ class FreqaiDataKitchen:
         if feat_dict["shuffle_after_split"]:
             rint1 = random.randint(0, 100)
             rint2 = random.randint(0, 100)
-            train_features = train_features.sample(
-                frac=1, random_state=rint1
-            ).reset_index(drop=True)
-            train_labels = train_labels.sample(frac=1, random_state=rint1).reset_index(
+            train_features = train_features.sample(frac=1, random_state=rint1).reset_index(
                 drop=True
             )
+            train_labels = train_labels.sample(frac=1, random_state=rint1).reset_index(drop=True)
             train_weights = (
                 pd.DataFrame(train_weights)
                 .sample(frac=1, random_state=rint1)
                 .reset_index(drop=True)
                 .to_numpy()[:, 0]
             )
-            test_features = test_features.sample(
-                frac=1, random_state=rint2
-            ).reset_index(drop=True)
-            test_labels = test_labels.sample(frac=1, random_state=rint2).reset_index(
-                drop=True
-            )
+            test_features = test_features.sample(frac=1, random_state=rint2).reset_index(drop=True)
+            test_labels = test_labels.sample(frac=1, random_state=rint2).reset_index(drop=True)
             test_weights = (
                 pd.DataFrame(test_weights)
                 .sample(frac=1, random_state=rint2)
@@ -200,9 +187,7 @@ class FreqaiDataKitchen:
             )
 
         # Simplest way to reverse the order of training and test data:
-        if self.freqai_config["feature_parameters"].get(
-            "reverse_train_test_order", False
-        ):
+        if self.freqai_config["feature_parameters"].get("reverse_train_test_order", False):
             return self.build_data_dictionary(
                 test_features,
                 train_features,
@@ -373,9 +358,7 @@ class FreqaiDataKitchen:
             timerange_backtest.startts = timerange_train.stopts
             timerange_backtest.stopts = timerange_backtest.startts + int(bt_period)
 
-            timerange_backtest.stopts = min(
-                timerange_backtest.stopts, config_timerange.stopts
-            )
+            timerange_backtest.stopts = min(timerange_backtest.stopts, config_timerange.stopts)
 
             tr_backtesting_list.append(timerange_backtest.timerange_str)
             tr_backtesting_list_timerange.append(timerange_backtest.copy())
@@ -396,9 +379,7 @@ class FreqaiDataKitchen:
                    it is sliced down to just the present training period.
         """
         if not self.live:
-            df = df.loc[
-                (df["date"] >= timerange.startdt) & (df["date"] < timerange.stopdt), :
-            ]
+            df = df.loc[(df["date"] >= timerange.startdt) & (df["date"] < timerange.stopdt), :]
         else:
             df = df.loc[df["date"] >= timerange.startdt, :]
 
@@ -458,9 +439,7 @@ class FreqaiDataKitchen:
                 append_dict[f"{label}_std"] = self.data["labels_std"][label]
 
         for extra_col in self.data["extra_returns_per_train"]:
-            append_dict[f"{extra_col}"] = self.data["extra_returns_per_train"][
-                extra_col
-            ]
+            append_dict[f"{extra_col}"] = self.data["extra_returns_per_train"][extra_col]
 
         append_dict["do_predict"] = do_predict
         if self.freqai_config["feature_parameters"].get("DI_threshold", 0) > 0:
@@ -484,9 +463,7 @@ class FreqaiDataKitchen:
         if self.full_df.empty:
             self.full_df = append_df
         else:
-            self.full_df = pd.concat(
-                [self.full_df, append_df], axis=0, ignore_index=True
-            )
+            self.full_df = pd.concat([self.full_df, append_df], axis=0, ignore_index=True)
 
     def fill_predictions(self, dataframe):
         """
@@ -494,22 +471,16 @@ class FreqaiDataKitchen:
         when it goes back to the strategy. These rows are not included in the backtest.
         """
         to_keep = [
-            col
-            for col in dataframe.columns
-            if not col.startswith("&") and not col.startswith("%%")
+            col for col in dataframe.columns if not col.startswith("&") and not col.startswith("%%")
         ]
-        self.return_dataframe = pd.merge(
-            dataframe[to_keep], self.full_df, how="left", on="date"
-        )
+        self.return_dataframe = pd.merge(dataframe[to_keep], self.full_df, how="left", on="date")
         # String columns (classifier labels) can't take a numeric fill value - leave them as NA.
         fill_cols = [
             col
             for col in self.full_df.columns
             if not pd.api.types.is_string_dtype(self.return_dataframe[col].dtype)
         ]
-        self.return_dataframe[fill_cols] = self.return_dataframe[fill_cols].fillna(
-            value=0
-        )
+        self.return_dataframe[fill_cols] = self.return_dataframe[fill_cols].fillna(value=0)
         self.full_df = DataFrame()
 
     def create_fulltimerange(self, backtest_tr: str, backtest_period_days: int) -> str:
@@ -591,8 +562,7 @@ class FreqaiDataKitchen:
             retrain = elapsed_time > self.freqai_config.get("live_retrain_hours", 0)
             if retrain:
                 trained_timerange.startts = int(
-                    time
-                    - self.freqai_config.get("train_period_days", 0) * SECONDS_IN_DAY
+                    time - self.freqai_config.get("train_period_days", 0) * SECONDS_IN_DAY
                 )
                 trained_timerange.stopts = int(time)
                 # we want to load/populate indicators on more data than we plan to train on so
@@ -622,17 +592,13 @@ class FreqaiDataKitchen:
 
     def set_new_model_names(self, pair: str, timestamp_id: int):
         coin, _ = pair.split("/")
-        self.data_path = Path(
-            self.full_path / f"sub-train-{pair.split('/')[0]}_{timestamp_id}"
-        )
+        self.data_path = Path(self.full_path / f"sub-train-{pair.split('/')[0]}_{timestamp_id}")
 
         self.model_filename = f"cb_{coin.lower()}_{timestamp_id}"
 
     def set_all_pairs(self) -> None:
         self.all_pairs = (
-            self.freqai_config["feature_parameters"]
-            .get("include_corr_pairlist", [])
-            .copy()
+            self.freqai_config["feature_parameters"].get("include_corr_pairlist", []).copy()
         )
         for pair in self.config.get("exchange", "").get("pair_whitelist"):
             if pair not in self.all_pairs:
@@ -650,16 +616,12 @@ class FreqaiDataKitchen:
                  to other pairs in same candle.
         """
         corr_dataframes: dict[str, DataFrame] = {}
-        pairs = self.freqai_config["feature_parameters"].get(
-            "include_corr_pairlist", []
-        )
+        pairs = self.freqai_config["feature_parameters"].get("include_corr_pairlist", [])
 
         for pair in pairs:
             pair = pair.replace(":", "")  # lightgbm does not like colons
             pair_cols = [
-                col
-                for col in dataframe.columns
-                if col.startswith("%") and f"{pair}_" in col
+                col for col in dataframe.columns if col.startswith("%") and f"{pair}_" in col
             ]
 
             if pair_cols:
@@ -684,16 +646,12 @@ class FreqaiDataKitchen:
         :dataframe: current pair dataframe of populated indicators, concatenated with corr_pairs
                     ready for training
         """
-        pairs = self.freqai_config["feature_parameters"].get(
-            "include_corr_pairlist", []
-        )
+        pairs = self.freqai_config["feature_parameters"].get("include_corr_pairlist", [])
         current_pair = current_pair.replace(":", "")
         for pair in pairs:
             pair = pair.replace(":", "")  # lightgbm does not work with colons
             if current_pair != pair:
-                dataframe = dataframe.merge(
-                    corr_dataframes[pair], how="left", on="date"
-                )
+                dataframe = dataframe.merge(corr_dataframes[pair], how="left", on="date")
 
         return dataframe
 
@@ -760,8 +718,7 @@ class FreqaiDataKitchen:
             ffill=True,
         )
         skip_columns = [
-            (f"{s}_{suffix}")
-            for s in ["date", "open", "high", "low", "close", "volume"]
+            (f"{s}_{suffix}") for s in ["date", "open", "high", "low", "close", "volume"]
         ]
 
         for s in ORDERFLOW_ADDED_COLUMNS:
@@ -790,9 +747,7 @@ class FreqaiDataKitchen:
         :param is_corr_pairs: bool = whether the pair is a corr pair or not
         :return: dataframe = populated dataframe
         """
-        tfs: list[str] = self.freqai_config["feature_parameters"].get(
-            "include_timeframes"
-        )
+        tfs: list[str] = self.freqai_config["feature_parameters"].get("include_timeframes")
 
         for tf in tfs:
             metadata = {"pair": pair, "tf": tf}
@@ -803,31 +758,23 @@ class FreqaiDataKitchen:
 
             logger.debug(f"Populating features for {pair} {tf}")
 
-            for t in self.freqai_config["feature_parameters"][
-                "indicator_periods_candles"
-            ]:
+            for t in self.freqai_config["feature_parameters"]["indicator_periods_candles"]:
                 df_features = strategy.feature_engineering_expand_all(
                     informative_copy.copy(), t, metadata=metadata
                 )
                 suffix = f"{t}"
-                informative_df = self.merge_features(
-                    informative_df, df_features, tf, tf, suffix
-                )
+                informative_df = self.merge_features(informative_df, df_features, tf, tf, suffix)
 
             generic_df = strategy.feature_engineering_expand_basic(
                 informative_copy.copy(), metadata=metadata
             )
             suffix = "gen"
 
-            informative_df = self.merge_features(
-                informative_df, generic_df, tf, tf, suffix
-            )
+            informative_df = self.merge_features(informative_df, generic_df, tf, tf, suffix)
 
             indicators = [col for col in informative_df if col.startswith("%")]
             shifted_parts = []
-            for n in range(
-                self.freqai_config["feature_parameters"]["include_shifted_candles"] + 1
-            ):
+            for n in range(self.freqai_config["feature_parameters"]["include_shifted_candles"] + 1):
                 if n == 0:
                     continue
                 df_shift = informative_df[indicators].shift(n)
@@ -890,12 +837,8 @@ class FreqaiDataKitchen:
                 f"{DOCS_LINK}/freqai-feature-engineering/"
             )
 
-        tfs: list[str] = self.freqai_config["feature_parameters"].get(
-            "include_timeframes"
-        )
-        pairs: list[str] = self.freqai_config["feature_parameters"].get(
-            "include_corr_pairlist", []
-        )
+        tfs: list[str] = self.freqai_config["feature_parameters"].get("include_timeframes")
+        pairs: list[str] = self.freqai_config["feature_parameters"].get("include_corr_pairlist", [])
 
         for tf in tfs:
             if tf not in base_dataframes:
@@ -919,9 +862,7 @@ class FreqaiDataKitchen:
             dataframe.copy(), pair, strategy, corr_dataframes, base_dataframes
         )
         metadata = {"pair": pair}
-        dataframe = strategy.feature_engineering_standard(
-            dataframe.copy(), metadata=metadata
-        )
+        dataframe = strategy.feature_engineering_standard(dataframe.copy(), metadata=metadata)
         # ensure corr pairs are always last
         for corr_pair in corr_pairs:
             if pair == corr_pair:
@@ -955,9 +896,7 @@ class FreqaiDataKitchen:
 
         self.data["labels_mean"], self.data["labels_std"] = {}, {}
         for label in self.data_dictionary["train_labels"].columns:
-            if pd.api.types.is_string_dtype(
-                self.data_dictionary["train_labels"][label].dtype
-            ):
+            if pd.api.types.is_string_dtype(self.data_dictionary["train_labels"][label].dtype):
                 continue
             f = spy.stats.norm.fit(self.data_dictionary["train_labels"][label])
             self.data["labels_mean"][label], self.data["labels_std"][label] = f[0], f[1]
@@ -972,9 +911,7 @@ class FreqaiDataKitchen:
         compact for Frequi purposes.
         """
         to_keep = [
-            col
-            for col in dataframe.columns
-            if not col.startswith("%") or col.startswith("%%")
+            col for col in dataframe.columns if not col.startswith("%") or col.startswith("%%")
         ]
         return dataframe[to_keep]
 
@@ -995,9 +932,7 @@ class FreqaiDataKitchen:
         Save prediction dataframe from backtesting to feather file format
         :param append_df: dataframe for backtesting period
         """
-        full_predictions_folder = Path(
-            self.full_path / self.backtest_predictions_folder
-        )
+        full_predictions_folder = Path(self.full_path / self.backtest_predictions_folder)
         if not full_predictions_folder.is_dir():
             full_predictions_folder.mkdir(parents=True, exist_ok=True)
 
@@ -1030,9 +965,7 @@ class FreqaiDataKitchen:
         if file_exists:
             append_df = self.get_backtesting_prediction()
             if len(append_df) == len_backtest_df and "date" in append_df:
-                logger.info(
-                    f"Found backtesting prediction file at {path_to_predictionfile}"
-                )
+                logger.info(f"Found backtesting prediction file at {path_to_predictionfile}")
                 return True
             else:
                 logger.info(
@@ -1042,9 +975,7 @@ class FreqaiDataKitchen:
                 )
                 return False
         else:
-            logger.info(
-                f"Could not find backtesting prediction file at {path_to_predictionfile}"
-            )
+            logger.info(f"Could not find backtesting prediction file at {path_to_predictionfile}")
             return False
 
     @staticmethod
@@ -1058,18 +989,13 @@ class FreqaiDataKitchen:
         identifier = str(freqai_config.get("identifier"))
         models_dir = Path(config["user_data_dir"] / "models")
         full_path = models_dir / identifier
-        if (
-            not is_path_in_dir(full_path, models_dir)
-            or full_path.resolve() == models_dir.resolve()
-        ):
+        if not is_path_in_dir(full_path, models_dir) or full_path.resolve() == models_dir.resolve():
             raise OperationalException(
                 f"Invalid freqai identifier '{identifier}' - it must stay within {models_dir}."
             )
         return full_path
 
-    def remove_special_chars_from_feature_names(
-        self, dataframe: pd.DataFrame
-    ) -> pd.DataFrame:
+    def remove_special_chars_from_feature_names(self, dataframe: pd.DataFrame) -> pd.DataFrame:
         """
         Remove all special characters from feature strings (:)
         :param dataframe: the dataframe that just finished indicator population. (unfiltered)

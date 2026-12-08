@@ -39,9 +39,7 @@ class _CustomData(ModelBase):
 
     # Uniqueness should be ensured over pair, order_id
     # its likely that order_id is unique per Pair on some exchanges.
-    __table_args__ = (
-        UniqueConstraint("ft_trade_id", "cd_key", name="_trade_id_cd_key"),
-    )
+    __table_args__ = (UniqueConstraint("ft_trade_id", "cd_key", name="_trade_id_cd_key"),)
 
     id = mapped_column(Integer, primary_key=True)
     ft_trade_id = mapped_column(Integer, ForeignKey("trades.id"), index=True)
@@ -51,9 +49,7 @@ class _CustomData(ModelBase):
     cd_key: Mapped[str] = mapped_column(String(255), nullable=False)
     cd_type: Mapped[str] = mapped_column(String(25), nullable=False)
     cd_value: Mapped[str] = mapped_column(Text, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime, nullable=False, default=dt_now
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=dt_now)
     updated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
     # Empty container value - not persisted, but filled with cd_value on query
@@ -61,14 +57,10 @@ class _CustomData(ModelBase):
 
     def __repr__(self):
         create_time = (
-            self.created_at.strftime(DATETIME_PRINT_FORMAT)
-            if self.created_at is not None
-            else None
+            self.created_at.strftime(DATETIME_PRINT_FORMAT) if self.created_at is not None else None
         )
         update_time = (
-            self.updated_at.strftime(DATETIME_PRINT_FORMAT)
-            if self.updated_at is not None
-            else None
+            self.updated_at.strftime(DATETIME_PRINT_FORMAT) if self.updated_at is not None else None
         )
         return (
             f"CustomData(id={self.id}, key={self.cd_key}, type={self.cd_type}, "

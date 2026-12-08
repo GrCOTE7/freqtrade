@@ -53,9 +53,7 @@ def test_validate_is_int():
 def test_start_new_config(mocker, caplog, tmp_path, exchange, credential):
     config_path = tmp_path / "config.json"
     config_path.write_text('{"dry_run": false}')
-    mocker.patch(
-        "freqtrade.configuration.deploy_config.ask_user_overwrite", return_value=True
-    )
+    mocker.patch("freqtrade.configuration.deploy_config.ask_user_overwrite", return_value=True)
 
     sample_selections = {
         "max_open_trades": 3,
@@ -179,13 +177,9 @@ def test_exchange_requires_password(exchange, expected):
 
 def test_start_new_config_exists(mocker, caplog):
     mocker.patch.object(Path, "exists", MagicMock(return_value=True))
-    mocker.patch(
-        "freqtrade.configuration.deploy_config.ask_user_overwrite", return_value=False
-    )
+    mocker.patch("freqtrade.configuration.deploy_config.ask_user_overwrite", return_value=False)
     args = ["new-config", "--config", "coolconfig.json"]
-    with pytest.raises(
-        OperationalException, match=r"Configuration .* already exists\."
-    ):
+    with pytest.raises(OperationalException, match=r"Configuration .* already exists\."):
         start_new_config(get_args(args))
 
 
@@ -193,17 +187,13 @@ def test_start_new_config_cancelled_overwrite(mocker, tmp_path):
     config_path = tmp_path / "config.json"
     original_config = '{"dry_run": true}'
     config_path.write_text(original_config)
-    mocker.patch(
-        "freqtrade.configuration.deploy_config.ask_user_overwrite", return_value=True
-    )
+    mocker.patch("freqtrade.configuration.deploy_config.ask_user_overwrite", return_value=True)
     mocker.patch(
         "freqtrade.configuration.deploy_config.ask_user_config",
         side_effect=OperationalException("User interrupted interactive questions."),
     )
 
-    with pytest.raises(
-        OperationalException, match="User interrupted interactive questions"
-    ):
+    with pytest.raises(OperationalException, match="User interrupted interactive questions"):
         start_new_config(get_args(["new-config", "--config", str(config_path)]))
 
     assert config_path.read_text() == original_config
@@ -247,11 +237,7 @@ def test_ask_user_config(mocker):
     assert questions["stake_amount"]["filter"]("0.5") == 0.5
     assert questions["max_open_trades"]["filter"]("-1") == -1
 
-    prompt_mock = mocker.patch(
-        "freqtrade.configuration.deploy_config.prompt", return_value={}
-    )
+    prompt_mock = mocker.patch("freqtrade.configuration.deploy_config.prompt", return_value={})
 
-    with pytest.raises(
-        OperationalException, match=r"User interrupted interactive questions\."
-    ):
+    with pytest.raises(OperationalException, match=r"User interrupted interactive questions\."):
         ask_user_config()

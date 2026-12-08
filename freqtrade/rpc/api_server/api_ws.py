@@ -51,9 +51,7 @@ def _full_analyzed_df_message(message: dict[str, Any], rpc: RPC) -> dict[str, An
     return WSAnalyzedDFMessage(data=data).model_dump(exclude_none=True)
 
 
-async def channel_broadcaster(
-    channel: WebSocketChannel, message_stream: MessageStream, rpc: RPC
-):
+async def channel_broadcaster(channel: WebSocketChannel, message_stream: MessageStream, rpc: RPC):
     """
     Iterate over messages in the message stream and send them
     """
@@ -68,9 +66,7 @@ async def channel_broadcaster(
                 message = _full_analyzed_df_message(message, rpc)
             except Exception:
                 # Fall back to the incremental message rather than killing the channel
-                logger.exception(
-                    f"Error building full analyzed dataframe for {channel}"
-                )
+                logger.exception(f"Error building full analyzed dataframe for {channel}")
         elif not channel.subscribed_to(msg_type):
             continue
 
@@ -87,9 +83,7 @@ async def channel_broadcaster(
         await channel.send(message, use_timeout=True)
 
 
-async def _process_consumer_request(
-    request: dict[str, Any], channel: WebSocketChannel, rpc: RPC
-):
+async def _process_consumer_request(request: dict[str, Any], channel: WebSocketChannel, rpc: RPC):
     """
     Validate and handle a request from a websocket consumer
     """

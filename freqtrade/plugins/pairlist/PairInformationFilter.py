@@ -20,9 +20,7 @@ class PairInformationFilter(IPairList):
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
 
-        self._selection_mode: str = self._pairlistconfig.get(
-            "selection_mode", "whitelist"
-        )
+        self._selection_mode: str = self._pairlistconfig.get("selection_mode", "whitelist")
         self._info_key: str = self._pairlistconfig.get("info_key", "")
         self._info_compare_value = self._pairlistconfig.get("info_compare_value")
 
@@ -90,14 +88,11 @@ class PairInformationFilter(IPairList):
         # loop through and add them to either list based on the market info check
         for pair in pairlist:
             market = self._exchange.markets[pair]
-            value = safe_value_nested(
-                market, self._info_key, default_missing, preserve_none=True
-            )
+            value = safe_value_nested(market, self._info_key, default_missing, preserve_none=True)
             # Booleans must not match numbers, even though Python considers True == 1.
             if (
                 value is not default_missing
-                and isinstance(value, bool)
-                == isinstance(self._info_compare_value, bool)
+                and isinstance(value, bool) == isinstance(self._info_compare_value, bool)
                 and value == self._info_compare_value
             ):
                 whitelist_pairlist.append(pair)

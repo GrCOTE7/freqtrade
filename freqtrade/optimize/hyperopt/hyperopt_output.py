@@ -109,9 +109,7 @@ class HyperoptOutput:
                                     stake_currency,
                                     keep_trailing_zeros=True,
                                 ),
-                                f"({r['results_metrics']['profit_total']:,.2%})".rjust(
-                                    10, " "
-                                ),
+                                f"({r['results_metrics']['profit_total']:,.2%})".rjust(10, " "),
                             )
                             if r["results_metrics"].get("profit_total_abs", 0) != 0.0
                             else "--"
@@ -138,9 +136,9 @@ class HyperoptOutput:
                                 stake_currency,
                                 keep_trailing_zeros=True,
                             ),
-                            (
-                                f"({r['results_metrics']['max_drawdown_account']:,.2%})"
-                            ).rjust(10, " "),
+                            (f"({r['results_metrics']['max_drawdown_account']:,.2%})").rjust(
+                                10, " "
+                            ),
                         )
                         if r["results_metrics"]["max_drawdown_account"] != 0.0
                         else "--"

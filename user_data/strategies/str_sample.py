@@ -101,15 +101,9 @@ class Str001(IStrategy):
     ignore_roi_if_entry_signal = False
 
     # Hyperoptable parameters - load charge valeur hyperopt
-    buy_rsi = IntParameter(
-        low=15, high=45, default=30, space="buy", optimize=True, load=False
-    )
-    sell_rsi = IntParameter(
-        low=55, high=85, default=70, space="sell", optimize=True, load=False
-    )
-    short_rsi = IntParameter(
-        low=55, high=85, default=70, space="sell", optimize=True, load=False
-    )
+    buy_rsi = IntParameter(low=15, high=45, default=30, space="buy", optimize=True, load=False)
+    sell_rsi = IntParameter(low=55, high=85, default=70, space="sell", optimize=True, load=False)
+    short_rsi = IntParameter(low=55, high=85, default=70, space="sell", optimize=True, load=False)
     exit_short_rsi = IntParameter(
         low=15, high=45, default=30, space="buy", optimize=True, load=False
     )
@@ -257,18 +251,16 @@ class Str001(IStrategy):
         # ------------------------------------
 
         # Bollinger Bands
-        bollinger = qtpylib.bollinger_bands(
-            qtpylib.typical_price(dataframe), window=20, stds=2
-        )
+        bollinger = qtpylib.bollinger_bands(qtpylib.typical_price(dataframe), window=20, stds=2)
         dataframe["bb_lowerband"] = bollinger["lower"]
         dataframe["bb_middleband"] = bollinger["mid"]
         dataframe["bb_upperband"] = bollinger["upper"]
         dataframe["bb_percent"] = (dataframe["close"] - dataframe["bb_lowerband"]) / (
             dataframe["bb_upperband"] - dataframe["bb_lowerband"]
         )
-        dataframe["bb_width"] = (
-            dataframe["bb_upperband"] - dataframe["bb_lowerband"]
-        ) / dataframe["bb_middleband"]
+        dataframe["bb_width"] = (dataframe["bb_upperband"] - dataframe["bb_lowerband"]) / dataframe[
+            "bb_middleband"
+        ]
 
         # Bollinger Bands - Weighted (EMA based instead of SMA)
         # weighted_bollinger = qtpylib.weighted_bollinger_bands(
@@ -393,12 +385,8 @@ class Str001(IStrategy):
             (
                 # Signal: RSI crosses above 30
                 (qtpylib.crossed_above(dataframe["rsi"], self.buy_rsi.value))
-                & (
-                    dataframe["tema"] <= dataframe["bb_middleband"]
-                )  # Guard: tema below BB middle
-                & (
-                    dataframe["tema"] > dataframe["tema"].shift(1)
-                )  # Guard: tema is raising
+                & (dataframe["tema"] <= dataframe["bb_middleband"])  # Guard: tema below BB middle
+                & (dataframe["tema"] > dataframe["tema"].shift(1))  # Guard: tema is raising
                 & (dataframe["volume"] > 0)  # Make sure Volume is not 0
             ),
             "enter_long",
@@ -408,12 +396,8 @@ class Str001(IStrategy):
             (
                 # Signal: RSI crosses above 70
                 (qtpylib.crossed_above(dataframe["rsi"], self.short_rsi.value))
-                & (
-                    dataframe["tema"] > dataframe["bb_middleband"]
-                )  # Guard: tema above BB middle
-                & (
-                    dataframe["tema"] < dataframe["tema"].shift(1)
-                )  # Guard: tema is falling
+                & (dataframe["tema"] > dataframe["bb_middleband"])  # Guard: tema above BB middle
+                & (dataframe["tema"] < dataframe["tema"].shift(1))  # Guard: tema is falling
                 & (dataframe["volume"] > 0)  # Make sure Volume is not 0
             ),
             "enter_short",
@@ -432,12 +416,8 @@ class Str001(IStrategy):
             (
                 # Signal: RSI crosses above 70
                 (qtpylib.crossed_above(dataframe["rsi"], self.sell_rsi.value))
-                & (
-                    dataframe["tema"] > dataframe["bb_middleband"]
-                )  # Guard: tema above BB middle
-                & (
-                    dataframe["tema"] < dataframe["tema"].shift(1)
-                )  # Guard: tema is falling
+                & (dataframe["tema"] > dataframe["bb_middleband"])  # Guard: tema above BB middle
+                & (dataframe["tema"] < dataframe["tema"].shift(1))  # Guard: tema is falling
                 & (dataframe["volume"] > 0)  # Make sure Volume is not 0
             ),
             "exit_long",
@@ -450,9 +430,7 @@ class Str001(IStrategy):
                 &
                 # Guard: tema below BB middle
                 (dataframe["tema"] <= dataframe["bb_middleband"])
-                & (
-                    dataframe["tema"] > dataframe["tema"].shift(1)
-                )  # Guard: tema is raising
+                & (dataframe["tema"] > dataframe["tema"].shift(1))  # Guard: tema is raising
                 & (dataframe["volume"] > 0)  # Make sure Volume is not 0
             ),
             "exit_short",
@@ -509,9 +487,7 @@ class Str001(IStrategy):
         # (adjust_entry_price est rappelé à chaque itération tant que l'ordre est ouvert)
         if trade.get_custom_data(key="rsi_entry") is None:
             # Récupérer le dataframe analysé pour connaître le RSI actuel
-            dataframe, _ = self.dp.get_analyzed_dataframe(
-                pair=pair, timeframe=self.timeframe
-            )
+            dataframe, _ = self.dp.get_analyzed_dataframe(pair=pair, timeframe=self.timeframe)
             last_row = dataframe.iloc[-1].squeeze()
             # Stocker le RSI dans la base de données, attaché à CE trade
             trade.set_custom_data(key="rsi_entry", value=float(last_row["rsi"]))
@@ -529,9 +505,7 @@ class Str001(IStrategy):
         **kwargs,
     ):
         # Récupérer le dataframe analysé pour connaître le RSI actuel
-        dataframe, _ = self.dp.get_analyzed_dataframe(
-            pair=pair, timeframe=self.timeframe
-        )
+        dataframe, _ = self.dp.get_analyzed_dataframe(pair=pair, timeframe=self.timeframe)
         last_row = dataframe.iloc[-1].squeeze()
         current_rsi = float(last_row["rsi"])
 
@@ -559,9 +533,7 @@ class Str001(IStrategy):
         **kwargs,
     ) -> bool:
         # Récupérer le RSI au moment de la sortie effective
-        dataframe, _ = self.dp.get_analyzed_dataframe(
-            pair=pair, timeframe=self.timeframe
-        )
+        dataframe, _ = self.dp.get_analyzed_dataframe(pair=pair, timeframe=self.timeframe)
         last_row = dataframe.iloc[-1].squeeze()
 
         # Stocker le RSI et le profit réels au moment de la clôture

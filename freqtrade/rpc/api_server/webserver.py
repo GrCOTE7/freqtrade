@@ -28,15 +28,11 @@ _OPENAPI_TAGS = [
     {"name": "Auth", "description": "Authentication endpoints."},
     {
         "name": "Info",
-        "description": (
-            "Information endpoints providing general information about the bot."
-        ),
+        "description": ("Information endpoints providing general information about the bot."),
     },
     {
         "name": "Bot-control",
-        "description": (
-            f"Bot control endpoints to start/stop trading - {_TRADE_MODE_ONLY}."
-        ),
+        "description": (f"Bot control endpoints to start/stop trading - {_TRADE_MODE_ONLY}."),
     },
     {
         "name": "Pairlist",
@@ -313,9 +309,7 @@ class ApiServer(RPCHandler):
 
         logger.info(f"Starting HTTP Server at {rest_ip}:{rest_port}")
         if not ip_address(rest_ip).is_loopback and not running_in_docker():
-            logger.warning(
-                "SECURITY WARNING - Local Rest Server listening to external connections"
-            )
+            logger.warning("SECURITY WARNING - Local Rest Server listening to external connections")
             logger.warning(
                 "SECURITY WARNING - This is insecure please set to your loopback,"
                 "e.g 127.0.0.1 in config.json"

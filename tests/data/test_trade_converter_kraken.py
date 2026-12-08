@@ -13,12 +13,8 @@ from freqtrade.exceptions import OperationalException
 from tests.conftest import EXMS, log_has, log_has_re, patch_exchange
 
 
-def test_import_kraken_trades_from_csv(
-    testdatadir, tmp_path, caplog, default_conf_usdt, mocker
-):
-    with pytest.raises(
-        OperationalException, match="This function is only for the kraken exchange"
-    ):
+def test_import_kraken_trades_from_csv(testdatadir, tmp_path, caplog, default_conf_usdt, mocker):
+    with pytest.raises(OperationalException, match="This function is only for the kraken exchange"):
         import_kraken_trades_from_csv(default_conf_usdt, "feather")
 
     default_conf_usdt["exchange"]["name"] = "kraken"
@@ -55,12 +51,8 @@ def test_import_kraken_trades_from_csv(
     trades = dh.trades_load("BCH_EUR", TradingMode.SPOT)
     assert len(trades) == 340
 
-    assert trades["date"].min().to_pydatetime() == datetime(
-        2023, 1, 1, 0, 3, 56, tzinfo=UTC
-    )
-    assert trades["date"].max().to_pydatetime() == datetime(
-        2023, 1, 2, 23, 17, 3, tzinfo=UTC
-    )
+    assert trades["date"].min().to_pydatetime() == datetime(2023, 1, 1, 0, 3, 56, tzinfo=UTC)
+    assert trades["date"].max().to_pydatetime() == datetime(2023, 1, 2, 23, 17, 3, tzinfo=UTC)
     # ID is not filled
     assert len(trades.loc[trades["id"] != ""]) == 0
 

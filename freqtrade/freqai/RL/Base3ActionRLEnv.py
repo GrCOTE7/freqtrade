@@ -122,9 +122,7 @@ class Base3ActionRLEnv(BaseEnvironment):
                 and self.can_short
             )
             or (
-                action == Actions.Buy.value
-                and self._position == Positions.Short
-                and self.can_short
+                action == Actions.Buy.value and self._position == Positions.Short and self.can_short
             )
         )
 
@@ -140,6 +138,4 @@ class Base3ActionRLEnv(BaseEnvironment):
                 Actions.Neutral.value,
             ]
         else:
-            return not (
-                action == Actions.Sell.value and self._position != Positions.Long
-            )
+            return not (action == Actions.Sell.value and self._position != Positions.Long)

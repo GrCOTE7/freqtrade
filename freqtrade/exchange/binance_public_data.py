@@ -121,9 +121,7 @@ async def _download_archive_ohlcv(
         # the HTTP connections has been throttled by TCPConnector
         for dates in chunks(list(date_range(start, end)), 1000):
             tasks = [
-                asyncio.create_task(
-                    get_daily_ohlcv(symbol, timeframe, candle_type, date, session)
-                )
+                asyncio.create_task(get_daily_ohlcv(symbol, timeframe, candle_type, date, session))
                 for date in dates
             ]
             for task in tasks:
@@ -218,9 +216,7 @@ def binance_vision_ohlcv_zip_url(
     return url
 
 
-def binance_vision_trades_zip_url(
-    symbol: str, candle_type: CandleType, date: date
-) -> str:
+def binance_vision_trades_zip_url(symbol: str, candle_type: CandleType, date: date) -> str:
     """
     example urls:
     https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2023-10-27.zip
@@ -298,9 +294,7 @@ async def get_daily_ohlcv(
                                 header=header,
                             )
                             df["date"] = pd.to_datetime(
-                                np.where(
-                                    df["date"] > 1e13, df["date"] // 1000, df["date"]
-                                ),
+                                np.where(df["date"] > 1e13, df["date"] // 1000, df["date"]),
                                 unit="ms",
                                 utc=True,
                             ).as_unit("ms")
@@ -471,9 +465,7 @@ async def _download_archive_trades(
         # the HTTP connections has been throttled by TCPConnector
         for dates in chunks(list(date_range(start, end)), 30):
             tasks = [
-                asyncio.create_task(
-                    get_daily_trades(symbol, candle_type, date, session)
-                )
+                asyncio.create_task(get_daily_trades(symbol, candle_type, date, session))
                 for date in dates
             ]
             for task in tasks:

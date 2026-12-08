@@ -28,9 +28,7 @@ class Htx(Exchange):
         "trades_has_history": False,  # Endpoint doesn't have a "since" parameter
     }
 
-    def _get_stop_params(
-        self, side: BuySell, ordertype: str, stop_price: float
-    ) -> dict:
+    def _get_stop_params(self, side: BuySell, ordertype: str, stop_price: float) -> dict:
         params = self._params.copy()
         params.update(
             {

@@ -101,9 +101,7 @@ class Webhook(RPCHandler):
             valuedict = self._get_value_dict(msg)
 
             if not valuedict:
-                logger.debug(
-                    "Message type '%s' not configured for webhooks", msg["type"]
-                )
+                logger.debug("Message type '%s' not configured for webhooks", msg["type"])
                 return
 
             payload = self.recursive_format(valuedict, msg)

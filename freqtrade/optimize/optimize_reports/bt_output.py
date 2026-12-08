@@ -54,9 +54,7 @@ def generate_wins_draws_losses(wins, draws, losses):
     elif wins == 0:
         wl_ratio = "0"
     else:
-        wl_ratio = (
-            f"{100.0 / (wins + draws + losses) * wins:.1f}" if losses > 0 else "100"
-        )
+        wl_ratio = f"{100.0 / (wins + draws + losses) * wins:.1f}" if losses > 0 else "100"
     return f"{wins:>4}  {draws:>4}  {losses:>4}  {wl_ratio:>4}"
 
 
@@ -110,9 +108,7 @@ def text_table_tags(
     else:
         # Mix tag
         title = "Mixed Tag"
-        headers = _get_line_header(
-            ["Enter Tag", "Exit Reason"], stake_currency, "Trades"
-        )
+        headers = _get_line_header(["Enter Tag", "Exit Reason"], stake_currency, "Trades")
         floatfmt.insert(0, "s")
         is_list = True
 
@@ -122,7 +118,9 @@ def text_table_tags(
                 (
                     list(t["key"])
                     if isinstance(t["key"], list | tuple)
-                    else [t["key"], ""] if is_list else [t["key"]]
+                    else [t["key"], ""]
+                    if is_list
+                    else [t["key"]]
                 )
                 if t.get("key") is not None and len(str(t["key"])) > 0
                 else [t.get(fallback, "OTHER")]
@@ -161,9 +159,7 @@ def text_table_periodic_breakdown(
             d.get("trades", "N/A"),
             fmt_coin(d["profit_abs"], stake_currency, False),
             round(d["profit_factor"], 2) if "profit_factor" in d else "N/A",
-            generate_wins_draws_losses(
-                d["wins"], d["draws"], d.get("losses", d.get("loses", 0))
-            ),
+            generate_wins_draws_losses(d["wins"], d["draws"], d.get("losses", d.get("loses", 0))),
         ]
         for d in days_breakdown_stats
     ]
@@ -439,36 +435,20 @@ def text_table_add_metrics(strat_results: dict) -> None:
             ),
             (
                 "Sharpe (closed trades)",
-                (
-                    f"{strat_results['sharpe']:.2f}"
-                    if "sharpe" in strat_results
-                    else "N/A"
-                ),
+                (f"{strat_results['sharpe']:.2f}" if "sharpe" in strat_results else "N/A"),
             ),
             (
                 "Sortino (closed trades)",
-                (
-                    f"{strat_results['sortino']:.2f}"
-                    if "sortino" in strat_results
-                    else "N/A"
-                ),
+                (f"{strat_results['sortino']:.2f}" if "sortino" in strat_results else "N/A"),
             ),
             (
                 "Calmar (closed trades)",
-                (
-                    f"{strat_results['calmar']:.2f}"
-                    if "calmar" in strat_results
-                    else "N/A"
-                ),
+                (f"{strat_results['calmar']:.2f}" if "calmar" in strat_results else "N/A"),
             ),
             ("SQN", f"{strat_results['sqn']:.2f}" if "sqn" in strat_results else "N/A"),
             (
                 "Mean profit p-value",
-                (
-                    f"{strat_results['p_value']:.4g}"
-                    if "p_value" in strat_results
-                    else "N/A"
-                ),
+                (f"{strat_results['p_value']:.4g}" if "p_value" in strat_results else "N/A"),
             ),
             (
                 "Profit factor",
@@ -489,10 +469,7 @@ def text_table_add_metrics(strat_results: dict) -> None:
             (
                 "Avg. daily profit",
                 fmt_coin(
-                    (
-                        strat_results["profit_total_abs"]
-                        / strat_results["backtest_days"]
-                    ),
+                    (strat_results["profit_total_abs"] / strat_results["backtest_days"]),
                     stake,
                 ),
             ),
@@ -578,9 +555,7 @@ def text_table_add_metrics(strat_results: dict) -> None:
             *wallet_metrics,
             *drawdown_metrics,
         ]
-        print_rich_table(
-            metrics, ["Metric", "Value"], summary="SUMMARY METRICS", justify="left"
-        )
+        print_rich_table(metrics, ["Metric", "Value"], summary="SUMMARY METRICS", justify="left")
 
     else:
         start_balance = fmt_coin(strat_results["starting_balance"], stake)

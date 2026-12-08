@@ -370,18 +370,14 @@ class Arguments:
             else:
                 # Else use "config.json".
                 cfgfile = Path.cwd() / DEFAULT_CONFIG
-                conf_optional = (
-                    "command" in parsed_arg and parsed_arg.command in NO_CONF_REQUIRED
-                )
+                conf_optional = "command" in parsed_arg and parsed_arg.command in NO_CONF_REQUIRED
                 if cfgfile.is_file() or not conf_optional:
                     # Only inject config if the file exists, or if the config is required
                     parsed_arg.config = [DEFAULT_CONFIG]
 
         return parsed_arg
 
-    def _build_args(
-        self, optionlist: list[str], parser: ArgumentParser | _ArgumentGroup
-    ) -> None:
+    def _build_args(self, optionlist: list[str], parser: ArgumentParser | _ArgumentGroup) -> None:
         for val in optionlist:
             opt = AVAILABLE_CLI_OPTIONS[val]
             options = deepcopy(opt.kwargs)
@@ -515,12 +511,8 @@ class Arguments:
             help="Convert trade data from one format to another.",
             parents=[_common_parser],
         )
-        convert_trade_data_cmd.set_defaults(
-            func=partial(start_convert_data, ohlcv=False)
-        )
-        self._build_args(
-            optionlist=ARGS_CONVERT_DATA_TRADES, parser=convert_trade_data_cmd
-        )
+        convert_trade_data_cmd.set_defaults(func=partial(start_convert_data, ohlcv=False))
+        self._build_args(optionlist=ARGS_CONVERT_DATA_TRADES, parser=convert_trade_data_cmd)
 
         # Add trades-to-ohlcv subcommand
         convert_trade_data_cmd = subparsers.add_parser(
@@ -618,9 +610,7 @@ class Arguments:
             help="Print markets on exchange.",
             parents=[_common_parser],
         )
-        list_markets_cmd.set_defaults(
-            func=partial(start_list_markets, pairs_only=False)
-        )
+        list_markets_cmd.set_defaults(func=partial(start_list_markets, pairs_only=False))
         self._build_args(optionlist=ARGS_LIST_PAIRS, parser=list_markets_cmd)
 
         # Add list-pairs subcommand
@@ -657,9 +647,7 @@ class Arguments:
             parents=[_common_parser],
         )
         list_freqaimodels_cmd.set_defaults(func=start_list_freqAI_models)
-        self._build_args(
-            optionlist=ARGS_LIST_FREQAIMODELS, parser=list_freqaimodels_cmd
-        )
+        self._build_args(optionlist=ARGS_LIST_FREQAIMODELS, parser=list_freqaimodels_cmd)
 
         # Add list-timeframes subcommand
         list_timeframes_cmd = subparsers.add_parser(
@@ -745,9 +733,7 @@ class Arguments:
         )
         lookahead_analayis_cmd.set_defaults(func=start_lookahead_analysis)
 
-        self._build_args(
-            optionlist=ARGS_LOOKAHEAD_ANALYSIS, parser=lookahead_analayis_cmd
-        )
+        self._build_args(optionlist=ARGS_LOOKAHEAD_ANALYSIS, parser=lookahead_analayis_cmd)
 
         # Add recursive_analysis subcommand
         recursive_analayis_cmd = subparsers.add_parser(
@@ -757,6 +743,4 @@ class Arguments:
         )
         recursive_analayis_cmd.set_defaults(func=start_recursive_analysis)
 
-        self._build_args(
-            optionlist=ARGS_RECURSIVE_ANALYSIS, parser=recursive_analayis_cmd
-        )
+        self._build_args(optionlist=ARGS_RECURSIVE_ANALYSIS, parser=recursive_analayis_cmd)

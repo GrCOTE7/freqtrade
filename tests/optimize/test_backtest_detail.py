@@ -653,11 +653,7 @@ tc28 = BTContainer(
     profit_perc=0.002 * 5.0,
     use_exit_signal=True,
     leverage=5.0,
-    trades=[
-        BTrade(
-            exit_reason=ExitType.EXIT_SIGNAL, open_tick=1, close_tick=4, is_short=True
-        )
-    ],
+    trades=[BTrade(exit_reason=ExitType.EXIT_SIGNAL, open_tick=1, close_tick=4, is_short=True)],
 )
 # Test 29: Exit with exit signal in candle 3 (ROI at signal candle)
 # Stoploss at 10% (irrelevant), ROI at 5% (will trigger)
@@ -958,9 +954,7 @@ tc41 = BTContainer(
     roi={"0": 0.10},
     profit_perc=-0.01,
     custom_entry_price=4000,
-    trades=[
-        BTrade(exit_reason=ExitType.STOP_LOSS, open_tick=1, close_tick=1, is_short=True)
-    ],
+    trades=[BTrade(exit_reason=ExitType.STOP_LOSS, open_tick=1, close_tick=1, is_short=True)],
 )
 
 # Test 42: Custom-entry-price around candle low
@@ -1056,11 +1050,7 @@ tc46 = BTContainer(
     profit_perc=0.0,
     use_exit_signal=True,
     custom_exit_price=4700,
-    trades=[
-        BTrade(
-            exit_reason=ExitType.FORCE_EXIT, open_tick=1, close_tick=4, is_short=True
-        )
-    ],
+    trades=[BTrade(exit_reason=ExitType.FORCE_EXIT, open_tick=1, close_tick=4, is_short=True)],
 )
 
 # Test 47: Colliding long and short signal
@@ -1097,11 +1087,7 @@ tc48 = BTContainer(
     timeout=1000,
     custom_entry_price=4200,
     adjust_entry_price=5200,
-    trades=[
-        BTrade(
-            exit_reason=ExitType.EXIT_SIGNAL, open_tick=1, close_tick=4, is_short=False
-        )
-    ],
+    trades=[BTrade(exit_reason=ExitType.EXIT_SIGNAL, open_tick=1, close_tick=4, is_short=False)],
 )
 
 
@@ -1122,11 +1108,7 @@ tc49 = BTContainer(
     timeout=1000,
     custom_entry_price=5300,
     adjust_entry_price=5000,
-    trades=[
-        BTrade(
-            exit_reason=ExitType.EXIT_SIGNAL, open_tick=1, close_tick=4, is_short=True
-        )
-    ],
+    trades=[BTrade(exit_reason=ExitType.EXIT_SIGNAL, open_tick=1, close_tick=4, is_short=True)],
 )
 
 # Test 50: Custom-entry-price below all candles - readjust order cancels order
@@ -1186,11 +1168,7 @@ tc52 = BTContainer(
     timeout=1000,
     custom_entry_price=4200,
     adjust_entry_price=5200,
-    trades=[
-        BTrade(
-            exit_reason=ExitType.STOP_LOSS, open_tick=1, close_tick=2, is_short=False
-        )
-    ],
+    trades=[BTrade(exit_reason=ExitType.STOP_LOSS, open_tick=1, close_tick=2, is_short=False)],
 )
 
 
@@ -1222,9 +1200,7 @@ tc53 = BTContainer(
     timeout=1000,
     custom_entry_price=5300,
     adjust_entry_price=5000,
-    trades=[
-        BTrade(exit_reason=ExitType.STOP_LOSS, open_tick=1, close_tick=2, is_short=True)
-    ],
+    trades=[BTrade(exit_reason=ExitType.STOP_LOSS, open_tick=1, close_tick=2, is_short=True)],
 )
 
 # Test 54: Switch position from long to short
@@ -1254,12 +1230,8 @@ tc54 = BTContainer(
     profit_perc=0.00,
     use_exit_signal=True,
     trades=[
-        BTrade(
-            exit_reason=ExitType.EXIT_SIGNAL, open_tick=1, close_tick=4, is_short=False
-        ),
-        BTrade(
-            exit_reason=ExitType.EXIT_SIGNAL, open_tick=4, close_tick=5, is_short=True
-        ),
+        BTrade(exit_reason=ExitType.EXIT_SIGNAL, open_tick=1, close_tick=4, is_short=False),
+        BTrade(exit_reason=ExitType.EXIT_SIGNAL, open_tick=4, close_tick=5, is_short=True),
     ],
 )
 
@@ -1290,12 +1262,8 @@ tc55 = BTContainer(
     profit_perc=-0.04,
     use_exit_signal=True,
     trades=[
-        BTrade(
-            exit_reason=ExitType.EXIT_SIGNAL, open_tick=1, close_tick=3, is_short=True
-        ),
-        BTrade(
-            exit_reason=ExitType.EXIT_SIGNAL, open_tick=3, close_tick=5, is_short=False
-        ),
+        BTrade(exit_reason=ExitType.EXIT_SIGNAL, open_tick=1, close_tick=3, is_short=True),
+        BTrade(exit_reason=ExitType.EXIT_SIGNAL, open_tick=3, close_tick=5, is_short=False),
     ],
 )
 
@@ -1326,12 +1294,8 @@ tc56 = BTContainer(
     profit_perc=-0.0,
     use_exit_signal=True,
     trades=[
-        BTrade(
-            exit_reason=ExitType.STOP_LOSS, open_tick=1, close_tick=3, is_short=False
-        ),
-        BTrade(
-            exit_reason=ExitType.EXIT_SIGNAL, open_tick=3, close_tick=5, is_short=True
-        ),
+        BTrade(exit_reason=ExitType.STOP_LOSS, open_tick=1, close_tick=3, is_short=False),
+        BTrade(exit_reason=ExitType.EXIT_SIGNAL, open_tick=3, close_tick=5, is_short=True),
     ],
 )
 
@@ -1375,9 +1339,7 @@ tc57 = BTContainer(
         None,
     ],
     trades=[
-        BTrade(
-            exit_reason=ExitType.EXIT_SIGNAL, open_tick=1, close_tick=6, is_short=False
-        ),
+        BTrade(exit_reason=ExitType.EXIT_SIGNAL, open_tick=1, close_tick=6, is_short=False),
     ],
 )
 
@@ -1409,11 +1371,7 @@ tc58 = BTContainer(
     timeout=1000,
     custom_exit_price=4300,
     adjust_exit_price=5050,
-    trades=[
-        BTrade(
-            exit_reason=ExitType.EXIT_SIGNAL, open_tick=1, close_tick=4, is_short=True
-        )
-    ],
+    trades=[BTrade(exit_reason=ExitType.EXIT_SIGNAL, open_tick=1, close_tick=4, is_short=True)],
 )
 
 # Test 59: Custom-exit-price above all candles - readjust order
@@ -1433,11 +1391,7 @@ tc59 = BTContainer(
     timeout=1000,
     custom_exit_price=5300,
     adjust_exit_price=4900,
-    trades=[
-        BTrade(
-            exit_reason=ExitType.EXIT_SIGNAL, open_tick=1, close_tick=4, is_short=False
-        )
-    ],
+    trades=[BTrade(exit_reason=ExitType.EXIT_SIGNAL, open_tick=1, close_tick=4, is_short=False)],
 )
 
 
@@ -1514,9 +1468,7 @@ def test_backtest_results(default_conf, mocker, caplog, data: BTContainer) -> No
     default_conf["minimal_roi"] = data.roi
     default_conf["timeframe"] = tests_timeframe
     default_conf["trailing_stop"] = data.trailing_stop
-    default_conf["trailing_only_offset_is_reached"] = (
-        data.trailing_only_offset_is_reached
-    )
+    default_conf["trailing_only_offset_is_reached"] = data.trailing_only_offset_is_reached
     if data.timeout:
         default_conf["unfilledtimeout"].update(
             {
@@ -1547,26 +1499,18 @@ def test_backtest_results(default_conf, mocker, caplog, data: BTContainer) -> No
     backtesting.strategy.advise_entry = lambda a, m: frame
     backtesting.strategy.advise_exit = lambda a, m: frame
     if data.custom_entry_price:
-        backtesting.strategy.custom_entry_price = MagicMock(
-            return_value=data.custom_entry_price
-        )
+        backtesting.strategy.custom_entry_price = MagicMock(return_value=data.custom_entry_price)
     if data.custom_exit_price:
-        backtesting.strategy.custom_exit_price = MagicMock(
-            return_value=data.custom_exit_price
-        )
+        backtesting.strategy.custom_exit_price = MagicMock(return_value=data.custom_exit_price)
     if data.adjust_trade_position:
         backtesting.strategy.position_adjustment_enable = True
         backtesting.strategy.adjust_trade_position = MagicMock(
             side_effect=data.adjust_trade_position
         )
     if data.adjust_entry_price:
-        backtesting.strategy.adjust_entry_price = MagicMock(
-            return_value=data.adjust_entry_price
-        )
+        backtesting.strategy.adjust_entry_price = MagicMock(return_value=data.adjust_entry_price)
     if data.adjust_exit_price:
-        backtesting.strategy.adjust_exit_price = MagicMock(
-            return_value=data.adjust_exit_price
-        )
+        backtesting.strategy.adjust_exit_price = MagicMock(return_value=data.adjust_exit_price)
 
     backtesting.strategy.use_custom_stoploss = data.use_custom_stoploss
     backtesting.strategy.leverage = lambda **kwargs: data.leverage

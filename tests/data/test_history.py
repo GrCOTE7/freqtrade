@@ -98,9 +98,7 @@ def test_load_data_1min_timeframe(ohlcv_history, mocker, caplog, testdatadir) ->
 def test_load_data_mark(ohlcv_history, mocker, caplog, testdatadir) -> None:
     mocker.patch(f"{EXMS}.get_historic_ohlcv", return_value=ohlcv_history)
     file = testdatadir / "futures/UNITTEST_USDT_USDT-1h-mark.feather"
-    load_data(
-        datadir=testdatadir, timeframe="1h", pairs=["UNITTEST/BTC"], candle_type="mark"
-    )
+    load_data(datadir=testdatadir, timeframe="1h", pairs=["UNITTEST/BTC"], candle_type="mark")
     assert file.is_file()
     assert not log_has(
         'Download history data for pair: "UNITTEST/USDT:USDT", interval: 1m and store in None.',
@@ -125,9 +123,7 @@ def test_load_data_startup_candles(mocker, testdatadir) -> None:
     assert ltfmock.call_count == 1
     assert ltfmock.call_args_list[0][1]["timerange"] != timerange
     # startts is 20 minutes earlier
-    assert (
-        ltfmock.call_args_list[0][1]["timerange"].startts == timerange.startts - 20 * 60
-    )
+    assert ltfmock.call_args_list[0][1]["timerange"].startts == timerange.startts - 20 * 60
 
 
 @pytest.mark.parametrize("candle_type", ["mark", ""])
@@ -142,9 +138,7 @@ def test_load_data_with_new_pair_1min(
     file = tmp_path / "MEME_BTC-1m.feather"
 
     # do not download a new pair if refresh_pairs isn't set
-    load_pair_history(
-        datadir=tmp_path, timeframe="1m", pair="MEME/BTC", candle_type=candle_type
-    )
+    load_pair_history(datadir=tmp_path, timeframe="1m", pair="MEME/BTC", candle_type=candle_type)
     assert not file.is_file()
     assert log_has(
         f"No history for MEME/BTC, {candle_type}, 1m found. "
@@ -160,13 +154,9 @@ def test_load_data_with_new_pair_1min(
         exchange=exchange,
         candle_type=CandleType.SPOT,
     )
-    load_pair_history(
-        datadir=tmp_path, timeframe="1m", pair="MEME/BTC", candle_type=candle_type
-    )
+    load_pair_history(datadir=tmp_path, timeframe="1m", pair="MEME/BTC", candle_type=candle_type)
     assert file.is_file()
-    assert log_has_re(
-        r'Download history data for "MEME/BTC", 1m, ' r"spot and store in .*", caplog
-    )
+    assert log_has_re(r'Download history data for "MEME/BTC", 1m, ' r"spot and store in .*", caplog)
 
 
 def test_testdata_path(testdatadir) -> None:
@@ -233,15 +223,11 @@ def test_json_pair_data_filename(pair, timeframe, expected_result, candle_type):
     ],
 )
 def test_json_pair_trades_filename(pair, trading_mode, expected_result):
-    fn = JsonDataHandler._pair_trades_filename(
-        Path("freqtrade/hello/world"), pair, trading_mode
-    )
+    fn = JsonDataHandler._pair_trades_filename(Path("freqtrade/hello/world"), pair, trading_mode)
     assert isinstance(fn, Path)
     assert fn == Path(expected_result)
 
-    fn = JsonGzDataHandler._pair_trades_filename(
-        Path("freqtrade/hello/world"), pair, trading_mode
-    )
+    fn = JsonGzDataHandler._pair_trades_filename(Path("freqtrade/hello/world"), pair, trading_mode)
     assert isinstance(fn, Path)
     assert fn == Path(expected_result + ".gz")
 
@@ -396,9 +382,7 @@ def test_download_pair_history(
     assert file2_5.is_file()
 
 
-def test_download_pair_history2(
-    mocker, default_conf, testdatadir, ohlcv_history
-) -> None:
+def test_download_pair_history2(mocker, default_conf, testdatadir, ohlcv_history) -> None:
     json_dump_mock = mocker.patch(
         "freqtrade.data.history.datahandlers.featherdatahandler.FeatherDataHandler.ohlcv_store",
         return_value=None,
@@ -429,9 +413,7 @@ def test_download_pair_history2(
     assert json_dump_mock.call_count == 3
 
 
-def test_download_backtesting_data_exception(
-    mocker, caplog, default_conf, tmp_path
-) -> None:
+def test_download_backtesting_data_exception(mocker, caplog, default_conf, tmp_path) -> None:
     mocker.patch(f"{EXMS}.get_historic_ohlcv", side_effect=Exception("File Error"))
     exchange = get_patched_exchange(mocker, default_conf)
 
@@ -442,9 +424,7 @@ def test_download_backtesting_data_exception(
         timeframe="1m",
         candle_type="spot",
     )
-    assert log_has(
-        'Failed to download history data for pair: "MEME/BTC", timeframe: 1m.', caplog
-    )
+    assert log_has('Failed to download history data for pair: "MEME/BTC", timeframe: 1m.', caplog)
 
 
 def test_load_partial_missing(testdatadir, caplog) -> None:
@@ -491,9 +471,7 @@ def test_load_partial_missing(testdatadir, caplog) -> None:
 
 
 def test_init(default_conf) -> None:
-    assert {} == load_data(
-        datadir=Path(), pairs=[], timeframe=default_conf["timeframe"]
-    )
+    assert {} == load_data(datadir=Path(), pairs=[], timeframe=default_conf["timeframe"])
 
 
 def test_init_with_refresh(default_conf, mocker) -> None:
@@ -505,9 +483,7 @@ def test_init_with_refresh(default_conf, mocker) -> None:
         exchange=exchange,
         candle_type=CandleType.SPOT,
     )
-    assert {} == load_data(
-        datadir=Path(), pairs=[], timeframe=default_conf["timeframe"]
-    )
+    assert {} == load_data(datadir=Path(), pairs=[], timeframe=default_conf["timeframe"])
 
 
 def test_file_dump_json_tofile(testdatadir) -> None:
@@ -629,9 +605,7 @@ def test_refresh_backtest_ohlcv_data(
     callcount_parallel,
 ):
     caplog.set_level(logging.DEBUG)
-    dl_mock = mocker.patch(
-        "freqtrade.data.history.history_utils._download_pair_history"
-    )
+    dl_mock = mocker.patch("freqtrade.data.history.history_utils._download_pair_history")
     mocker.patch(f"{EXMS}.verify_candle_type_support", MagicMock())
 
     def parallel_mock(pairs, timeframe, candle_type, **kwargs):
@@ -667,9 +641,7 @@ def test_refresh_backtest_ohlcv_data(
 
     assert log_has_re(r"Downloading pair ETH/BTC, .* interval 1m\.", caplog)
     if trademode == "futures":
-        assert log_has_re(
-            r"Downloading pair ETH/BTC, funding_rate, interval 1h\.", caplog
-        )
+        assert log_has_re(r"Downloading pair ETH/BTC, funding_rate, interval 1h\.", caplog)
         assert log_has_re(r"Downloading pair ETH/BTC, mark, interval 1h\.", caplog)
 
     # Test with only one pair - no parallel download should happen 1 pair/timeframe combination
@@ -743,9 +715,7 @@ def test_refresh_backtest_ohlcv_data(
             trading_mode=trademode,
             no_parallel_download=True,
         )
-        assert CandleType.OPEN_INTEREST not in [
-            c[1]["candle_type"] for c in dl_mock.call_args_list
-        ]
+        assert CandleType.OPEN_INTEREST not in [c[1]["candle_type"] for c in dl_mock.call_args_list]
 
 
 def test_download_data_no_markets(mocker, default_conf, caplog, testdatadir):
@@ -772,9 +742,7 @@ def test_download_data_no_markets(mocker, default_conf, caplog, testdatadir):
     assert log_has("Skipping pair BTT/BTC...", caplog)
 
 
-def test_refresh_backtest_trades_data(
-    mocker, default_conf, markets, caplog, testdatadir
-):
+def test_refresh_backtest_trades_data(mocker, default_conf, markets, caplog, testdatadir):
     dl_mock = mocker.patch(
         "freqtrade.data.history.history_utils._download_trades_history", MagicMock()
     )
@@ -807,9 +775,7 @@ def test_download_trades_history(
     start_dt = dt_utc(2023, 1, 1)
     time_machine.move_to(start_dt, tick=False)
 
-    ght_mock = MagicMock(
-        side_effect=lambda pair, *args, **kwargs: (pair, trades_history)
-    )
+    ght_mock = MagicMock(side_effect=lambda pair, *args, **kwargs: (pair, trades_history))
     mocker.patch(f"{EXMS}.get_historic_trades", ght_mock)
     exchange = get_patched_exchange(mocker, default_conf)
     file1 = tmp_path / "ETH_BTC-trades.json.gz"
@@ -827,9 +793,7 @@ def test_download_trades_history(
     assert log_has("New Amount of trades: 6", caplog)
     assert ght_mock.call_count == 1
     # Default "since" - 30 days before current day.
-    assert ght_mock.call_args_list[0][1]["since"] == dt_ts(
-        start_dt - timedelta(days=30)
-    )
+    assert ght_mock.call_args_list[0][1]["since"] == dt_ts(start_dt - timedelta(days=30))
     assert file1.is_file()
     caplog.clear()
 
@@ -852,9 +816,7 @@ def test_download_trades_history(
 
     file1.unlink()
 
-    mocker.patch(
-        f"{EXMS}.get_historic_trades", MagicMock(side_effect=ValueError("he ho!"))
-    )
+    mocker.patch(f"{EXMS}.get_historic_trades", MagicMock(side_effect=ValueError("he ho!")))
     caplog.clear()
 
     with pytest.raises(ValueError, match="he ho!"):
@@ -968,9 +930,7 @@ def test_download_all_pairs_history_parallel(mocker, default_conf_usdt):
     assert exchange.refresh_latest_ohlcv.call_count == 1
 
 
-def test_download_pair_history_with_pair_candles(
-    mocker, default_conf, tmp_path, caplog
-) -> None:
+def test_download_pair_history_with_pair_candles(mocker, default_conf, tmp_path, caplog) -> None:
     """
     Test _download_pair_history with pair_candles parameter (parallel method).
     """
@@ -1058,9 +1018,7 @@ def test_download_pair_history_with_pair_candles(
     assert get_historic_ohlcv_mock.call_count == 0
 
     # Verify the log message indicating parallel method was used (line 315-316)
-    assert log_has(
-        "Downloaded data for TEST/BTC, 5m, spot with length 3. Parallel Method.", caplog
-    )
+    assert log_has("Downloaded data for TEST/BTC, 5m, spot with length 3. Parallel Method.", caplog)
 
     # Verify data was stored
     assert data_handler_mock.ohlcv_store.call_count == 1

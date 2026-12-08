@@ -45,9 +45,7 @@ class AgeFilter(IPairList):
                 f"({candle_limit})"
             )
         if self._max_days_listed and self._max_days_listed <= self._min_days_listed:
-            raise OperationalException(
-                "AgeFilter max_days_listed <= min_days_listed not permitted"
-            )
+            raise OperationalException("AgeFilter max_days_listed <= min_days_listed not permitted")
         if self._max_days_listed and self._max_days_listed > candle_limit:
             raise OperationalException(
                 "AgeFilter requires max_days_listed to not exceed "
@@ -63,9 +61,7 @@ class AgeFilter(IPairList):
             f"{self.name} - Filtering pairs with age less than "
             f"{self._min_days_listed} {plural(self._min_days_listed, 'day')}"
         ) + (
-            (
-                f" or more than {self._max_days_listed} {plural(self._max_days_listed, 'day')}"
-            )
+            (f" or more than {self._max_days_listed} {plural(self._max_days_listed, 'day')}")
             if self._max_days_listed
             else ""
         )

@@ -89,9 +89,7 @@ class ReinforcementLearner_multiproc(ReinforcementLearner):
             render=False,
             eval_freq=eval_freq,
             best_model_save_path=str(dk.data_path),
-            use_masking=(
-                self.model_type == "MaskablePPO" and is_masking_supported(self.eval_env)
-            ),
+            use_masking=(self.model_type == "MaskablePPO" and is_masking_supported(self.eval_env)),
         )
 
         # TENSORBOARD CALLBACK DOES NOT RECOMMENDED TO USE WITH MULTIPLE ENVS,

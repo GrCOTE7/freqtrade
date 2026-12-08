@@ -38,9 +38,7 @@ class IHyperOpt(ABC):
         # Assign timeframe to be used in hyperopt
         IHyperOpt.timeframe = str(config["timeframe"])
 
-    def generate_estimator(
-        self, dimensions: list[Dimension], **kwargs
-    ) -> EstimatorType:
+    def generate_estimator(self, dimensions: list[Dimension], **kwargs) -> EstimatorType:
         """
         Return base_estimator.
         Can be any of "TPESampler", "GPSampler", "CmaEsSampler", "NSGAIISampler"
@@ -174,12 +172,9 @@ class IHyperOpt(ABC):
             "trailing_stop": params["trailing_stop"],
             "trailing_stop_positive": params["trailing_stop_positive"],
             "trailing_stop_positive_offset": (
-                params["trailing_stop_positive"]
-                + params["trailing_stop_positive_offset_p1"]
+                params["trailing_stop_positive"] + params["trailing_stop_positive_offset_p1"]
             ),
-            "trailing_only_offset_is_reached": params[
-                "trailing_only_offset_is_reached"
-            ],
+            "trailing_only_offset_is_reached": params["trailing_only_offset_is_reached"],
         }
 
     def trailing_space(self) -> list[Dimension]:

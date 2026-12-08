@@ -76,9 +76,7 @@ def pairlists_evaluate(
     config=Depends(get_config),
 ):
     if ApiBG.pairlist_running:
-        raise HTTPException(
-            status_code=400, detail="Pairlist evaluation is already running."
-        )
+        raise HTTPException(status_code=400, detail="Pairlist evaluation is already running.")
 
     config_loc = deepcopy(config)
     config_loc["stake_currency"] = payload.stake_currency

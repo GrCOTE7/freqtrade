@@ -81,9 +81,7 @@ class HyperoptableStrategy(StrategyTestV3):
                 & (dataframe["adx"] > 30)
                 & (dataframe["plus_di"] > self.buy_plusdi.value)
             )
-            | (
-                (dataframe["adx"] > 65) & (dataframe["plus_di"] > self.buy_plusdi.value)
-            ),
+            | ((dataframe["adx"] > 65) & (dataframe["plus_di"] > self.buy_plusdi.value)),
             "enter_long",
         ] = 1
 
@@ -99,10 +97,7 @@ class HyperoptableStrategy(StrategyTestV3):
                 & (dataframe["adx"] > 10)
                 & (dataframe["minus_di"] > 0)
             )
-            | (
-                (dataframe["adx"] > 70)
-                & (dataframe["minus_di"] > self.sell_minusdi.value)
-            ),
+            | ((dataframe["adx"] > 70) & (dataframe["minus_di"] > self.sell_minusdi.value)),
             "exit_long",
         ] = 1
         return dataframe

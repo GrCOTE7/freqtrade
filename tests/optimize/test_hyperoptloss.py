@@ -33,15 +33,11 @@ def test_hyperoptlossresolver(mocker, default_conf) -> None:
 def test_hyperoptlossresolver_wrongname(default_conf) -> None:
     default_conf.update({"hyperopt_loss": "NonExistingLossClass"})
 
-    with pytest.raises(
-        OperationalException, match=r"Impossible to load HyperoptLoss.*"
-    ):
+    with pytest.raises(OperationalException, match=r"Impossible to load HyperoptLoss.*"):
         HyperOptLossResolver.load_hyperoptloss(default_conf)
 
 
-def test_loss_calculation_prefer_correct_trade_count(
-    hyperopt_conf, hyperopt_results
-) -> None:
+def test_loss_calculation_prefer_correct_trade_count(hyperopt_conf, hyperopt_results) -> None:
     hyperopt_conf.update({"hyperopt_loss": "ShortTradeDurHyperOptLoss"})
     hl = HyperOptLossResolver.load_hyperoptloss(hyperopt_conf)
     correct = hl.hyperopt_loss_function(
@@ -78,9 +74,7 @@ def test_loss_calculation_prefer_correct_trade_count(
     assert under > correct
 
 
-def test_loss_calculation_prefer_shorter_trades(
-    hyperopt_conf, hyperopt_results
-) -> None:
+def test_loss_calculation_prefer_shorter_trades(hyperopt_conf, hyperopt_results) -> None:
     resultsb = hyperopt_results.copy()
     resultsb.loc[1, "trade_duration"] = 20
 
@@ -167,9 +161,7 @@ def test_loss_calculation_has_limited_profit(hyperopt_conf, hyperopt_results) ->
         "MultiMetricHyperOptLoss",
     ],
 )
-def test_loss_functions_better_profits(
-    default_conf, hyperopt_results, lossfunction
-) -> None:
+def test_loss_functions_better_profits(default_conf, hyperopt_results, lossfunction) -> None:
     results_over = hyperopt_results.copy()
     results_over["profit_abs"] = hyperopt_results["profit_abs"] * 2 + 0.2
     results_over["profit_ratio"] = hyperopt_results["profit_ratio"] * 2

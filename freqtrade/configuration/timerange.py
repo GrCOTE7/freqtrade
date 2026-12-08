@@ -145,9 +145,7 @@ class TimeRange:
                          has to be moved
         :return: None (Modifies the object in place)
         """
-        if not self.starttype or (
-            startup_candles and min_date.timestamp() >= self.startts
-        ):
+        if not self.starttype or (startup_candles and min_date.timestamp() >= self.startts):
             # If no startts was defined, or backtest-data starts at the defined backtest-date
             logger.warning(
                 "Moving start-date by %s candles to account for startup time.",
@@ -197,7 +195,5 @@ class TimeRange:
             raise ConfigurationError(f'Incorrect syntax for timerange "{text}"') from e
 
         if start > stop > 0:
-            raise ConfigurationError(
-                f'Start date is after stop date for timerange "{text}"'
-            )
+            raise ConfigurationError(f'Start date is after stop date for timerange "{text}"')
         return cls("date" if starts else None, "date" if stops else None, start, stop)

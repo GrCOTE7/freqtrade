@@ -20,9 +20,7 @@ STOPLOSS_LIMIT_ORDERTYPE = "stop-loss-limit"
         ("market", None, {"trading_agreement": "agree"}),
     ],
 )
-def test_kraken_trading_agreement(
-    default_conf, mocker, order_type, time_in_force, expected_params
-):
+def test_kraken_trading_agreement(default_conf, mocker, order_type, time_in_force, expected_params):
     api_mock = MagicMock()
     order_id = f"test_prod_{order_type}_{randint(0, 10**6)}"
     api_mock.options = {}
@@ -52,9 +50,7 @@ def test_kraken_trading_agreement(
     assert api_mock.create_order.call_args[0][1] == order_type
     assert api_mock.create_order.call_args[0][2] == "buy"
     assert api_mock.create_order.call_args[0][3] == 1
-    assert api_mock.create_order.call_args[0][4] == (
-        200 if order_type == "limit" else None
-    )
+    assert api_mock.create_order.call_args[0][4] == (200 if order_type == "limit" else None)
 
     assert api_mock.create_order.call_args[0][5] == expected_params
 
@@ -169,15 +165,11 @@ def test_get_balances_prod_kraken(default_conf, mocker):
         ("buy", 222.2),
     ],
 )
-def test_create_stoploss_order_kraken(
-    default_conf, mocker, ordertype, side, adjustedprice
-):
+def test_create_stoploss_order_kraken(default_conf, mocker, ordertype, side, adjustedprice):
     api_mock = MagicMock()
     order_id = f"test_prod_buy_{randint(0, 10**6)}"
 
-    api_mock.create_order = MagicMock(
-        return_value={"id": order_id, "info": {"foo": "bar"}}
-    )
+    api_mock.create_order = MagicMock(return_value={"id": order_id, "info": {"foo": "bar"}})
 
     default_conf["dry_run"] = False
     mocker.patch(f"{EXMS}.amount_to_precision", lambda s, x, y: y)
@@ -212,9 +204,7 @@ def test_create_stoploss_order_kraken(
 
     # test exception handling
     with pytest.raises(DependencyException):
-        api_mock.create_order = MagicMock(
-            side_effect=ccxt.InsufficientFunds("0 balance")
-        )
+        api_mock.create_order = MagicMock(side_effect=ccxt.InsufficientFunds("0 balance"))
         exchange = get_patched_exchange(mocker, default_conf, api_mock, "kraken")
         exchange.create_stoploss(
             pair="ETH/BTC",
@@ -310,8 +300,6 @@ def test_stoploss_adjust_kraken(mocker, default_conf, sl1, sl2, sl3, side):
         ("170544369512007228555", True),
     ],
 )
-def test__valid_trade_pagination_id_kraken(
-    mocker, default_conf_usdt, trade_id, expected
-):
+def test__valid_trade_pagination_id_kraken(mocker, default_conf_usdt, trade_id, expected):
     exchange = get_patched_exchange(mocker, default_conf_usdt, exchange="kraken")
     assert exchange._valid_trade_pagination_id("XRP/USDT", trade_id) == expected

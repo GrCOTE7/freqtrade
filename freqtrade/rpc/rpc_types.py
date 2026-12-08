@@ -26,9 +26,7 @@ class RPCStrategyMsg(RPCSendMsgBase):
 
 
 class RPCProtectionMsg(RPCSendMsgBase):
-    type: Literal[
-        RPCMessageType.PROTECTION_TRIGGER, RPCMessageType.PROTECTION_TRIGGER_GLOBAL
-    ]
+    type: Literal[RPCMessageType.PROTECTION_TRIGGER, RPCMessageType.PROTECTION_TRIGGER_GLOBAL]
     id: int
     pair: str
     base_currency: str | None

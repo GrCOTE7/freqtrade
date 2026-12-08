@@ -71,9 +71,7 @@ def test_cleanup_telegram_enabled(mocker, default_conf, caplog) -> None:
 
 
 def test_send_msg_telegram_disabled(mocker, default_conf, caplog) -> None:
-    telegram_mock = mocker.patch(
-        "freqtrade.rpc.telegram.Telegram.send_msg", MagicMock()
-    )
+    telegram_mock = mocker.patch("freqtrade.rpc.telegram.Telegram.send_msg", MagicMock())
     default_conf["telegram"]["enabled"] = False
 
     freqtradebot = get_patched_freqtradebot(mocker, default_conf)
@@ -168,16 +166,12 @@ def test_send_msg_webhook_CustomMessagetype(mocker, default_conf, caplog) -> Non
 
 def test_startupmessages_telegram_enabled(mocker, default_conf) -> None:
     default_conf["telegram"]["enabled"] = True
-    telegram_mock = mocker.patch(
-        "freqtrade.rpc.telegram.Telegram.send_msg", MagicMock()
-    )
+    telegram_mock = mocker.patch("freqtrade.rpc.telegram.Telegram.send_msg", MagicMock())
     mocker.patch("freqtrade.rpc.telegram.Telegram._init", MagicMock())
 
     freqtradebot = get_patched_freqtradebot(mocker, default_conf)
     rpc_manager = RPCManager(freqtradebot)
-    rpc_manager.startup_messages(
-        default_conf, freqtradebot.pairlists, freqtradebot.protections
-    )
+    rpc_manager.startup_messages(default_conf, freqtradebot.pairlists, freqtradebot.protections)
     rpc_manager.flush()
 
     assert telegram_mock.call_count == 3
@@ -199,9 +193,7 @@ def test_startupmessages_telegram_enabled(mocker, default_conf) -> None:
     ]
     freqtradebot = get_patched_freqtradebot(mocker, default_conf)
 
-    rpc_manager.startup_messages(
-        default_conf, freqtradebot.pairlists, freqtradebot.protections
-    )
+    rpc_manager.startup_messages(default_conf, freqtradebot.pairlists, freqtradebot.protections)
     rpc_manager.flush()
     assert telegram_mock.call_count == 4
     assert "Dry run is enabled." in telegram_mock.call_args_list[0][0][0]["status"]

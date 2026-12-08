@@ -102,9 +102,7 @@ def version():
     tags=["Info"],
     response_model_exclude_unset=True,
 )
-def show_config(
-    rpc: RPC | None = Depends(get_rpc_optional), config=Depends(get_config)
-):
+def show_config(rpc: RPC | None = Depends(get_rpc_optional), config=Depends(get_config)):
     state: State | str = ""
     strategy_version = None
     if rpc:

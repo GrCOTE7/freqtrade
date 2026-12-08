@@ -22,9 +22,7 @@ class CrossMarketPairList(IPairList):
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
 
-        self._pairs_exist_on: str = self._pairlistconfig.get(
-            "pairs_exist_on", "both_markets"
-        )
+        self._pairs_exist_on: str = self._pairlistconfig.get("pairs_exist_on", "both_markets")
         if self._pairs_exist_on not in ("current_market_only", "both_markets"):
             raise OperationalException(
                 f"{self.name}: `pairs_exist_on` not configured correctly "
@@ -32,9 +30,7 @@ class CrossMarketPairList(IPairList):
                 "Supported values are `current_market_only` and `both_markets`."
             )
         self._stake_currency: str = self._config["stake_currency"]
-        self._target_mode = (
-            "spot" if self._config["trading_mode"] == "futures" else "futures"
-        )
+        self._target_mode = "spot" if self._config["trading_mode"] == "futures" else "futures"
         self._refresh_period = self._pairlistconfig.get("refresh_period", 1800)
         self._pair_cache: FtTTLCache = FtTTLCache(maxsize=1, ttl=self._refresh_period)
 

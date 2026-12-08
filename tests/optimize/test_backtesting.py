@@ -161,9 +161,7 @@ def _trend_alternate(dataframe=None, metadata=None):
 
 
 # Unit tests
-def test_setup_optimize_configuration_without_arguments(
-    mocker, default_conf, caplog
-) -> None:
+def test_setup_optimize_configuration_without_arguments(mocker, default_conf, caplog) -> None:
     patched_configuration_load_config_file(mocker, default_conf)
 
     args = [
@@ -231,37 +229,27 @@ def test_setup_bt_configuration_with_arguments(mocker, default_conf, caplog) -> 
 
     assert log_has("Using data directory: {} ...".format(config["datadir"]), caplog)
     assert "timeframe" in config
-    assert log_has(
-        "Parameter -i/--timeframe detected ... Using timeframe: 1m ...", caplog
-    )
+    assert log_has("Parameter -i/--timeframe detected ... Using timeframe: 1m ...", caplog)
 
     assert "position_stacking" in config
     assert log_has("Parameter --enable-position-stacking detected ...", caplog)
 
     assert "timerange" in config
-    assert log_has(
-        "Parameter --timerange detected: {} ...".format(config["timerange"]), caplog
-    )
+    assert log_has("Parameter --timerange detected: {} ...".format(config["timerange"]), caplog)
 
     assert "export" in config
     assert "exportfilename" in config
     assert isinstance(config["exportfilename"], Path)
-    assert log_has(
-        "Storing backtest results to {} ...".format(config["exportfilename"]), caplog
-    )
+    assert log_has("Storing backtest results to {} ...".format(config["exportfilename"]), caplog)
     assert log_has_re(
         "DEPRECATED: Using `--export-filename` has no impact when backtesting.*", caplog
     )
 
     assert "fee" in config
-    assert log_has(
-        "Parameter --fee detected, setting fee to: {} ...".format(config["fee"]), caplog
-    )
+    assert log_has("Parameter --fee detected, setting fee to: {} ...".format(config["fee"]), caplog)
 
 
-def test_setup_optimize_configuration_stake_amount(
-    mocker, default_conf, caplog
-) -> None:
+def test_setup_optimize_configuration_stake_amount(mocker, default_conf, caplog) -> None:
     patched_configuration_load_config_file(mocker, default_conf)
 
     args = [
@@ -458,9 +446,7 @@ def test_backtesting_start(default_conf, mocker, caplog) -> None:
     backtesting.strategy.bot_start = MagicMock()
     backtesting.start()
     # check the logs, that will contain the backtest result
-    exists = [
-        "Backtesting with data from 2017-11-14 21:17:00 up to 2017-11-14 22:59:00 (0 days)."
-    ]
+    exists = ["Backtesting with data from 2017-11-14 21:17:00 up to 2017-11-14 22:59:00 (0 days)."]
     for line in exists:
         assert log_has(line, caplog)
     assert backtesting.strategy.dp._pairlists is not None
@@ -644,9 +630,7 @@ def test_backtest__enter_trade_futures(default_conf_usdt, fee, mocker) -> None:
         lambda p, *args, **kwargs: p,
     )
     mocker.patch(f"{EXMS}.get_max_leverage", return_value=100)
-    mocker.patch(
-        "freqtrade.optimize.backtesting.price_to_precision", lambda p, *args: p
-    )
+    mocker.patch("freqtrade.optimize.backtesting.price_to_precision", lambda p, *args: p)
     patch_exchange(mocker)
     default_conf_usdt["stake_amount"] = 300
     default_conf_usdt["max_open_trades"] = 2
@@ -854,9 +838,7 @@ def test_get_detail_data(default_conf, mocker) -> None:
         assert backtesting.get_detail_data(pair, make_row(ts)) == mask_oracle(ts)
 
     # Boundary: a candle whose date == exit_candle_end must be excluded.
-    res = backtesting.get_detail_data(
-        pair, make_row(pd.Timestamp("2020-01-01 04:00", tz="UTC"))
-    )
+    res = backtesting.get_detail_data(pair, make_row(pd.Timestamp("2020-01-01 04:00", tz="UTC")))
     assert res is not None
     assert len(res) == 60
     assert res[-1][0] == pd.Timestamp("2020-01-01 04:59", tz="UTC")  # not 05:00
@@ -1002,9 +984,7 @@ def test_backtest_one(default_conf, mocker, testdatadir) -> None:
 
 
 @pytest.mark.parametrize("use_detail", [True, False])
-def test_backtest_one_detail(
-    default_conf_usdt, mocker, testdatadir, use_detail
-) -> None:
+def test_backtest_one_detail(default_conf_usdt, mocker, testdatadir, use_detail) -> None:
     default_conf_usdt["use_exit_signal"] = False
     default_conf_usdt["runmode"] = RunMode.BACKTEST
     patch_exchange(mocker)
@@ -1037,9 +1017,7 @@ def test_backtest_one_detail(
     pair = "XRP/ETH"
     # Pick a timerange adapted to the pair we use to test
     timerange = TimeRange.parse_timerange("20191010-20191013")
-    data = history.load_data(
-        datadir=testdatadir, timeframe="5m", pairs=[pair], timerange=timerange
-    )
+    data = history.load_data(datadir=testdatadir, timeframe="5m", pairs=[pair], timerange=timerange)
     if use_detail:
         data_1m = history.load_data(
             datadir=testdatadir, timeframe="1m", pairs=[pair], timerange=timerange
@@ -1067,9 +1045,7 @@ def test_backtest_one_detail(
         assert len(t["orders"]) == 2
 
         entryo = t["orders"][0]
-        entry_ts = datetime.fromtimestamp(
-            entryo["order_filled_timestamp"] // 1000, tz=UTC
-        )
+        entry_ts = datetime.fromtimestamp(entryo["order_filled_timestamp"] // 1000, tz=UTC)
         if entry_ts > t["open_date"]:
             late_entry += 1
 
@@ -1084,9 +1060,7 @@ def test_backtest_one_detail(
 
         # assert round(ln.iloc[0]["open"], 6) == round(t["open_rate"], 6)
         assert (
-            round(ln.iloc[0]["low"], 6)
-            <= round(t["open_rate"], 6)
-            <= round(ln.iloc[0]["high"], 6)
+            round(ln.iloc[0]["low"], 6) <= round(t["open_rate"], 6) <= round(ln.iloc[0]["high"], 6)
         )
         # check close trade rate aligns to close rate or is between high and low
         ln1 = data_pair.loc[data_pair["date"] == t["close_date"]]
@@ -1188,9 +1162,7 @@ def test_backtest_one_detail_futures(
         assert len(t["orders"]) == 2
 
         entryo = t["orders"][0]
-        entry_ts = datetime.fromtimestamp(
-            entryo["order_filled_timestamp"] // 1000, tz=UTC
-        )
+        entry_ts = datetime.fromtimestamp(entryo["order_filled_timestamp"] // 1000, tz=UTC)
         if entry_ts > t["open_date"]:
             late_entry += 1
 
@@ -1204,9 +1176,7 @@ def test_backtest_one_detail_futures(
         assert not ln.empty
 
         assert (
-            round(ln.iloc[0]["low"], 6)
-            <= round(t["open_rate"], 6)
-            <= round(ln.iloc[0]["high"], 6)
+            round(ln.iloc[0]["low"], 6) <= round(t["open_rate"], 6) <= round(ln.iloc[0]["high"], 6)
         )
         # check close trade rate aligns to close rate or is between high and low
         ln1 = data_pair.loc[data_pair["date"] == t["close_date"]]
@@ -1436,9 +1406,7 @@ def test_processed(default_conf, mocker, testdatadir) -> None:
         assert col in cols
 
 
-def test_backtest_dataprovider_analyzed_df(
-    default_conf, fee, mocker, testdatadir
-) -> None:
+def test_backtest_dataprovider_analyzed_df(default_conf, fee, mocker, testdatadir) -> None:
     default_conf["use_exit_signal"] = False
     default_conf["max_open_trades"] = 10
     default_conf["runmode"] = "backtest"
@@ -1464,9 +1432,7 @@ def test_backtest_dataprovider_analyzed_df(
         current_candle = df.iloc[-1].squeeze()
         assert current_candle["enter_long"] == 1
 
-        candle_date = timeframe_to_next_date(
-            backtesting.strategy.timeframe, current_candle["date"]
-        )
+        candle_date = timeframe_to_next_date(backtesting.strategy.timeframe, current_candle["date"])
         assert candle_date == current_time
         # These asserts don't properly raise as they are nested,
         # therefore we increment count and assert for that.
@@ -1488,9 +1454,7 @@ def test_backtest_dataprovider_analyzed_df(
     assert count == 5
 
 
-def test_backtest_pricecontours_protections(
-    default_conf, fee, mocker, testdatadir
-) -> None:
+def test_backtest_pricecontours_protections(default_conf, fee, mocker, testdatadir) -> None:
     # While this test IS a copy of test_backtest_pricecontours, it's needed to ensure
     # results do not carry-over to the next run, which is not given by using parametrize.
     patch_exchange(mocker)
@@ -1632,9 +1596,7 @@ def test_backtest_alternate_buy_sell(default_conf, fee, mocker, testdatadir):
     results = result["results"]
     assert len(results) == 100
     # Cached data should be 200
-    analyzed_df = backtesting.dataprovider.get_analyzed_dataframe("UNITTEST/BTC", "1m")[
-        0
-    ]
+    analyzed_df = backtesting.dataprovider.get_analyzed_dataframe("UNITTEST/BTC", "1m")[0]
     assert len(analyzed_df) == 200
     # Expect last candle to be 1 below end date (as the last candle is assumed as "incomplete"
     # during backtesting)
@@ -1657,9 +1619,7 @@ def test_backtest_multi_pair(default_conf, fee, mocker, tres, pair, testdatadir)
         else:
             multi = 18
         dataframe["enter_long"] = np.where(dataframe.index % multi == 0, 1, 0)
-        dataframe["exit_long"] = np.where(
-            (dataframe.index + multi - 2) % multi == 0, 1, 0
-        )
+        dataframe["exit_long"] = np.where((dataframe.index + multi - 2) % multi == 0, 1, 0)
         dataframe["enter_short"] = 0
         dataframe["exit_short"] = 0
         return dataframe
@@ -1717,23 +1677,17 @@ def test_backtest_multi_pair(default_conf, fee, mocker, tres, pair, testdatadir)
 
     # order varied - and is not always identical
     assert not all(
-        x == ["ADA/BTC", "DASH/BTC", "ETH/BTC", "LTC/BTC", "NXT/BTC"]
-        for x in distinct_calls
+        x == ["ADA/BTC", "DASH/BTC", "ETH/BTC", "LTC/BTC", "NXT/BTC"] for x in distinct_calls
     )
     # But some calls should've kept the original ordering
     assert any(
-        x == ["ADA/BTC", "DASH/BTC", "ETH/BTC", "LTC/BTC", "NXT/BTC"]
-        for x in distinct_calls
+        x == ["ADA/BTC", "DASH/BTC", "ETH/BTC", "LTC/BTC", "NXT/BTC"] for x in distinct_calls
     )
     assert (
         # Ordering can be different, but should be one of the following
-        any(
-            x == ["ETH/BTC", "ADA/BTC", "DASH/BTC", "LTC/BTC", "NXT/BTC"]
-            for x in distinct_calls
-        )
+        any(x == ["ETH/BTC", "ADA/BTC", "DASH/BTC", "LTC/BTC", "NXT/BTC"] for x in distinct_calls)
         or any(
-            x == ["ETH/BTC", "LTC/BTC", "ADA/BTC", "DASH/BTC", "NXT/BTC"]
-            for x in distinct_calls
+            x == ["ETH/BTC", "LTC/BTC", "ADA/BTC", "DASH/BTC", "NXT/BTC"] for x in distinct_calls
         )
     )
 
@@ -1744,10 +1698,7 @@ def test_backtest_multi_pair(default_conf, fee, mocker, tres, pair, testdatadir)
 
     # Cached data correctly removed amounts
     removed_candles = len(data[pair]) - 1
-    assert (
-        len(backtesting.dataprovider.get_analyzed_dataframe(pair, "5m")[0])
-        == removed_candles
-    )
+    assert len(backtesting.dataprovider.get_analyzed_dataframe(pair, "5m")[0]) == removed_candles
     assert (
         len(backtesting.dataprovider.get_analyzed_dataframe("NXT/BTC", "5m")[0])
         == len(data["NXT/BTC"]) - 1
@@ -1789,9 +1740,7 @@ def test_backtest_multi_pair_detail(
         else:
             multi = 18
         dataframe["enter_long"] = np.where(dataframe.index % multi == 0, 1, 0)
-        dataframe["exit_long"] = np.where(
-            (dataframe.index + multi - 2) % multi == 0, 1, 0
-        )
+        dataframe["exit_long"] = np.where((dataframe.index + multi - 2) % multi == 0, 1, 0)
         dataframe["enter_short"] = 0
         dataframe["exit_short"] = 0
         return dataframe
@@ -1868,10 +1817,7 @@ def test_backtest_multi_pair_detail(
 
     # Cached data correctly removed amounts
     removed_candles = len(data[pair]) - 1
-    assert (
-        len(backtesting.dataprovider.get_analyzed_dataframe(pair, "5m")[0])
-        == removed_candles
-    )
+    assert len(backtesting.dataprovider.get_analyzed_dataframe(pair, "5m")[0]) == removed_candles
     assert (
         len(backtesting.dataprovider.get_analyzed_dataframe("NXT/USDT", "5m")[0])
         == len(data["NXT/USDT"]) - 1
@@ -2001,10 +1947,7 @@ def test_backtest_multi_pair_detail_simplified(
     # # Cached data correctly removed amounts
     offset = 1
     removed_candles = len(data[pair]) - offset
-    assert (
-        len(backtesting.dataprovider.get_analyzed_dataframe(pair, "1h")[0])
-        == removed_candles
-    )
+    assert len(backtesting.dataprovider.get_analyzed_dataframe(pair, "1h")[0]) == removed_candles
     assert (
         len(backtesting.dataprovider.get_analyzed_dataframe("NXT/USDT", "1h")[0])
         == len(data["NXT/USDT"]) - 1
@@ -2047,9 +1990,7 @@ def test_backtest_multi_pair_long_short_switch(
         else:
             multi = 18
         dataframe["enter_long"] = np.where(dataframe.index % multi == 0, 1, 0)
-        dataframe["exit_long"] = np.where(
-            (dataframe.index + multi - 2) % multi == 0, 1, 0
-        )
+        dataframe["exit_long"] = np.where((dataframe.index + multi - 2) % multi == 0, 1, 0)
         dataframe["enter_short"] = dataframe["exit_long"]
         dataframe["exit_short"] = dataframe["enter_long"]
         return dataframe
@@ -2270,9 +2211,7 @@ def test_backtest_start_multi_strat(default_conf, mocker, caplog, testdatadir):
         assert log_has(line, caplog)
 
 
-def test_backtest_start_multi_strat_nomock(
-    default_conf, mocker, caplog, testdatadir, capsys
-):
+def test_backtest_start_multi_strat_nomock(default_conf, mocker, caplog, testdatadir, capsys):
     default_conf.update(
         {
             "use_exit_signal": True,
@@ -2414,17 +2353,12 @@ def test_backtest_start_multi_strat_nomock(
     assert "EXIT REASON STATS" in captured.out
     assert "DAY BREAKDOWN" in captured.out
     assert "LEFT OPEN TRADES REPORT" in captured.out
-    assert (
-        "2017-11-14 21:17:00 -> 2017-11-14 22:59:00 | Max open trades : 1"
-        in captured.out
-    )
+    assert "2017-11-14 21:17:00 -> 2017-11-14 22:59:00 | Max open trades : 1" in captured.out
     assert "STRATEGY SUMMARY" in captured.out
 
 
 @pytest.mark.filterwarnings("ignore:deprecated")
-def test_backtest_start_futures_noliq(
-    default_conf_usdt, mocker, caplog, testdatadir, capsys
-):
+def test_backtest_start_futures_noliq(default_conf_usdt, mocker, caplog, testdatadir, capsys):
     # Tests detail-data loading
     default_conf_usdt.update(
         {
@@ -2459,16 +2393,12 @@ def test_backtest_start_futures_noliq(
         "1h",
     ]
     args = get_args(args)
-    with pytest.raises(
-        OperationalException, match=r"Pairs .* got no leverage tiers available\."
-    ):
+    with pytest.raises(OperationalException, match=r"Pairs .* got no leverage tiers available\."):
         start_backtesting(args)
 
 
 @pytest.mark.filterwarnings("ignore:deprecated")
-def test_backtest_start_nomock_futures(
-    default_conf_usdt, mocker, caplog, testdatadir, capsys
-):
+def test_backtest_start_nomock_futures(default_conf_usdt, mocker, caplog, testdatadir, capsys):
     # Tests detail-data loading
     default_conf_usdt.update(
         {
@@ -2740,9 +2670,7 @@ def test_backtest_start_multi_strat_nomock_detail(
 
 @pytest.mark.filterwarnings("ignore:deprecated")
 @pytest.mark.parametrize("run_id", ["2", "changed"])
-@pytest.mark.parametrize(
-    "start_delta", [{"days": 0}, {"days": 1}, {"weeks": 1}, {"weeks": 4}]
-)
+@pytest.mark.parametrize("start_delta", [{"days": 0}, {"days": 1}, {"weeks": 1}, {"weeks": 4}])
 @pytest.mark.parametrize("cache", constants.BACKTEST_CACHE_AGE)
 def test_backtest_start_multi_strat_caching(
     default_conf, mocker, caplog, testdatadir, run_id, start_delta, cache
@@ -2813,11 +2741,7 @@ def test_backtest_start_multi_strat_caching(
     mocker.patch(
         "pathlib.Path.glob",
         return_value=[
-            Path(
-                datetime.strftime(
-                    datetime.now(), "backtest-result-%Y-%m-%d_%H-%M-%S.json"
-                )
-            )
+            Path(datetime.strftime(datetime.now(), "backtest-result-%Y-%m-%d_%H-%M-%S.json"))
         ],
     )
     mocker.patch.multiple(
@@ -2892,9 +2816,7 @@ def test_backtest_start_multi_strat_caching(
 
 
 def test_get_strategy_run_id(default_conf_usdt):
-    default_conf_usdt.update(
-        {"strategy": "StrategyTestV2", "max_open_trades": float("inf")}
-    )
+    default_conf_usdt.update({"strategy": "StrategyTestV2", "max_open_trades": float("inf")})
     strategy = StrategyResolver.load_strategy(default_conf_usdt)
     x = get_strategy_run_id(strategy)
     assert isinstance(x, str)
@@ -3047,9 +2969,7 @@ def test_time_pair_generator_open_trades_first(mocker, default_conf, dynamic_pai
     )
 
     processed_pairs = []
-    for _, pair, _, _, _ in backtesting.time_pair_generator(
-        start_date, end_date, pairs, data
-    ):
+    for _, pair, _, _, _ in backtesting.time_pair_generator(start_date, end_date, pairs, data):
         processed_pairs.append(pair)
 
     # Open trades first in both cases
@@ -3092,17 +3012,13 @@ def test_time_pair_generator_dynamic_pairlist_no_stale_replay(mocker, default_co
 
     end = start + tf * n
     a_rows, b_rows = [], []
-    for current_time, pair, r, _, _ in backtesting.time_pair_generator(
-        start, end, pairs, data
-    ):
+    for current_time, pair, r, _, _ in backtesting.time_pair_generator(start, end, pairs, data):
         (a_rows if pair == "A/BTC" else b_rows).append((current_time, r[DATE_IDX]))
 
     # Every row is dated at its candle, and B resumes with no replay on re-entry
     assert all(ct == d for ct, d in a_rows)
     assert len(a_rows) == n
-    b_present = [
-        a for a in a_rows if a[0] not in {start + tf * (i + 1) for i in absent}
-    ]
+    b_present = [a for a in a_rows if a[0] not in {start + tf * (i + 1) for i in absent}]
     assert b_rows == b_present
 
 
@@ -3133,9 +3049,7 @@ def test_time_pair_generator_dynamic_pairlist_real_filters(mocker, default_conf)
     end = start + tf * n
 
     present_at: dict = {}
-    for current_time, pair, r, _, _ in backtesting.time_pair_generator(
-        start, end, pairs, data
-    ):
+    for current_time, pair, r, _, _ in backtesting.time_pair_generator(start, end, pairs, data):
         assert r[DATE_IDX] == current_time
         present_at.setdefault(pair, []).append(current_time)
 
@@ -3144,8 +3058,6 @@ def test_time_pair_generator_dynamic_pairlist_real_filters(mocker, default_conf)
     reentered = [
         p
         for p, cs in present_at.items()
-        if any(
-            c not in cs for c in candles[candles.index(cs[0]) : candles.index(cs[-1])]
-        )
+        if any(c not in cs for c in candles[candles.index(cs[0]) : candles.index(cs[-1])])
     ]
     assert reentered

@@ -41,9 +41,7 @@ def round_value(value: float | None, decimals: int, keep_trailing_zeros=False) -
     return val
 
 
-def fmt_coin(
-    value: float, coin: str, show_coin_name=True, keep_trailing_zeros=False
-) -> str:
+def fmt_coin(value: float, coin: str, show_coin_name=True, keep_trailing_zeros=False) -> str:
     """
     Format price value for this coin
     :param value: Value to be printed

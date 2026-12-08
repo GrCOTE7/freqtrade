@@ -87,9 +87,7 @@ class XGBoostClassifier(BaseClassifierModel):
         labels_after = le.fit_transform(labels_before).tolist()
         pred_df[label] = le.inverse_transform(pred_df[label])
         pred_df = pred_df.rename(
-            columns={
-                labels_after[i]: labels_before[i] for i in range(len(labels_before))
-            }
+            columns={labels_after[i]: labels_before[i] for i in range(len(labels_before))}
         )
 
         return (pred_df, dk.do_predict)

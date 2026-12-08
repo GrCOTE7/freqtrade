@@ -32,6 +32,4 @@ def interest(
         # Rounded based on https://kraken-fees-calculator.github.io/
         return borrowed * rate * (one + FtPrecise(ceil(hours / four)))
     else:
-        raise OperationalException(
-            f"Leverage not available on {exchange_name} with freqtrade"
-        )
+        raise OperationalException(f"Leverage not available on {exchange_name} with freqtrade")

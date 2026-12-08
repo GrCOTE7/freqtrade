@@ -115,10 +115,8 @@ class PyTorchTransformerRegressor(BasePyTorchRegressor):
             unfiltered_df, dk.training_features_list, training_filter=False
         )
 
-        dk.data_dictionary["prediction_features"], outliers, _ = (
-            dk.feature_pipeline.transform(
-                dk.data_dictionary["prediction_features"], outlier_check=True
-            )
+        dk.data_dictionary["prediction_features"], outliers, _ = dk.feature_pipeline.transform(
+            dk.data_dictionary["prediction_features"], outlier_check=True
         )
 
         x = self.data_convertor.convert_x(

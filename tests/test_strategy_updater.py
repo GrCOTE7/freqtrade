@@ -41,9 +41,7 @@ def test_strategy_updater_start(user_dir, capsys) -> None:
     captured = capsys.readouterr()
 
     assert "Conversion of strategy_test_v2.py started." in captured.out
-    assert re.search(
-        r"Conversion of strategy_test_v2\.py took .* seconds", captured.out
-    )
+    assert re.search(r"Conversion of strategy_test_v2\.py took .* seconds", captured.out)
 
 
 def test_strategy_updater_methods(default_conf, caplog) -> None:

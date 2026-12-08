@@ -100,9 +100,7 @@ def test_add_indicators(default_conf, testdatadir, caplog):
     assert macd.line.color == "red"
 
     # No indicator found
-    fig3 = add_indicators(
-        fig=deepcopy(fig), row=3, indicators={"no_indicator": {}}, data=data
-    )
+    fig3 = add_indicators(fig=deepcopy(fig), row=3, indicators={"no_indicator": {}}, data=data)
     assert fig == fig3
     assert log_has_re(r'Indicator "no_indicator" ignored\..*', caplog)
 
@@ -206,9 +204,7 @@ def test_plot_trades(testdatadir, caplog):
     assert trade_sell_loss.text[5] == "-10.45%, stop_loss, 720 min"
 
 
-def test_generate_candlestick_graph_no_signals_no_trades(
-    default_conf, mocker, testdatadir, caplog
-):
+def test_generate_candlestick_graph_no_signals_no_trades(default_conf, mocker, testdatadir, caplog):
     row_mock = mocker.patch(
         "freqtrade.plot.plotting.add_indicators",
         MagicMock(side_effect=fig_generating_mock),
@@ -351,9 +347,7 @@ def test_add_profit(testdatadir):
         timeframe="5m",
     )
 
-    fig1 = add_profit(
-        fig, row=2, data=cum_profits, column="cum_profits", name="Profits"
-    )
+    fig1 = add_profit(fig, row=2, data=cum_profits, column="cum_profits", name="Profits")
     figure = fig1.layout.figure
     profits = find_trace_in_fig_data(figure.data, "Profits")
     assert isinstance(profits, go.Scatter)
@@ -367,9 +361,7 @@ def test_generate_profit_graph(testdatadir):
     pairs = ["TRX/BTC", "XLM/BTC"]
     trades = trades[trades["close_date"] < pd.Timestamp("2018-01-12", tz="UTC")]
 
-    data = history.load_data(
-        datadir=testdatadir, pairs=pairs, timeframe="5m", timerange=timerange
-    )
+    data = history.load_data(datadir=testdatadir, pairs=pairs, timeframe="5m", timerange=timerange)
 
     trades = trades[trades["pair"].isin(pairs)]
 
@@ -508,9 +500,7 @@ def test_plot_profit(default_conf, mocker, testdatadir):
     ):
         plot_profit(default_conf)
 
-    default_conf["exportfilename"] = (
-        testdatadir / "backtest_results/backtest-result.json"
-    )
+    default_conf["exportfilename"] = testdatadir / "backtest_results/backtest-result.json"
 
     plot_profit(default_conf)
 
@@ -522,9 +512,7 @@ def test_plot_profit(default_conf, mocker, testdatadir):
     assert store_mock.call_args_list[0][1]["auto_open"] is False
 
     del default_conf["timeframe"]
-    with pytest.raises(
-        OperationalException, match=r"Timeframe must be set.*--timeframe.*"
-    ):
+    with pytest.raises(OperationalException, match=r"Timeframe must be set.*--timeframe.*"):
         plot_profit(default_conf)
 
 

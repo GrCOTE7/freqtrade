@@ -113,9 +113,7 @@ def populate_dataframe_with_trades(
         trades = trades.reset_index(drop=True)
 
         # group trades by candle start
-        trades_grouped_by_candle_start = trades.groupby(
-            "candle_start", group_keys=False
-        )
+        trades_grouped_by_candle_start = trades.groupby("candle_start", group_keys=False)
 
         candle_start: datetime
         for candle_start, trades_grouped_df in trades_grouped_by_candle_start:
@@ -129,9 +127,7 @@ def populate_dataframe_with_trades(
                         # Check if the trades are already in the cache
                         cache_idx = cached_grouped_trades.index[cached_trades_date][0]
                         for col in ORDERFLOW_ADDED_COLUMNS:
-                            dataframe.at[index, col] = cached_grouped_trades.at[
-                                cache_idx, col
-                            ]
+                            dataframe.at[index, col] = cached_grouped_trades.at[cache_idx, col]
                         continue
 
                 dataframe.at[index, "trades"] = trades_grouped_df.drop(
@@ -232,9 +228,7 @@ def trades_to_volumeprofile_with_total_delta_bid_ask(
     return df
 
 
-def trades_orderflow_to_imbalances(
-    df: pd.DataFrame, imbalance_ratio: int, imbalance_volume: int
-):
+def trades_orderflow_to_imbalances(df: pd.DataFrame, imbalance_ratio: int, imbalance_volume: int):
     """
     :param df: dataframes with bid and ask
     :param imbalance_ratio: imbalance_ratio e.g. 3
@@ -280,7 +274,6 @@ def stacked_imbalance(df: pd.DataFrame, label: str, stacked_imbalance_range: int
     if not valid_indices.empty:
         # Get all prices from valid indices from beginning of the range
         stacked_imbalance_prices = [
-            imbalance.index.values[idx - (stacked_imbalance_range - 1)]
-            for idx in valid_indices
+            imbalance.index.values[idx - (stacked_imbalance_range - 1)] for idx in valid_indices
         ]
     return stacked_imbalance_prices

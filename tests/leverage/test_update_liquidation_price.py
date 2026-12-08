@@ -17,9 +17,7 @@ def test_update_liquidation_prices(mocker, margin_mode, dry_run):
     wallets = MagicMock()
     trade_mock = MagicMock()
 
-    mocker.patch(
-        "freqtrade.persistence.Trade.get_open_trades", return_value=[trade_mock]
-    )
+    mocker.patch("freqtrade.persistence.Trade.get_open_trades", return_value=[trade_mock])
 
     update_liquidation_prices(
         trade=trade_mock,

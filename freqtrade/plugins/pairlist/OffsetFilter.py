@@ -66,8 +66,7 @@ class OffsetFilter(IPairList):
         """
         if self._offset > len(pairlist):
             self.log_once(
-                f"Offset of {self._offset} is larger than "
-                + f"pair count of {len(pairlist)}",
+                f"Offset of {self._offset} is larger than " + f"pair count of {len(pairlist)}",
                 logger.warning,
             )
         pairs = pairlist[self._offset :]

@@ -79,9 +79,7 @@ class WebSocketChannel:
             # maximum of 3 seconds per message
             self._send_high_limit = min(max(self.avg_send_time * 2, 1), 3)
 
-    async def send(
-        self, message: WSMessageSchemaType | dict[str, Any], use_timeout: bool = False
-    ):
+    async def send(self, message: WSMessageSchemaType | dict[str, Any], use_timeout: bool = False):
         """
         Send a message on the wrapped websocket. If the sending
         takes too long, it will raise a TimeoutError and
@@ -226,9 +224,7 @@ class WebSocketChannel:
 
 
 @asynccontextmanager
-async def create_channel(
-    websocket: WebSocketType, **kwargs
-) -> AsyncIterator[WebSocketChannel]:
+async def create_channel(websocket: WebSocketType, **kwargs) -> AsyncIterator[WebSocketChannel]:
     """
     Context manager for safely opening and closing a WebSocketChannel
     """

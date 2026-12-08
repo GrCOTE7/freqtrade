@@ -65,9 +65,7 @@ def test_gen_pairlist_with_local_file(mocker, rpl_config, tmp_path):
         ("save_to_file", "{user_data}/../pairlist.json"),
     ],
 )
-def test_remote_pairlist_files_outside_user_data(
-    mocker, rpl_config, tmp_path, option, value
-):
+def test_remote_pairlist_files_outside_user_data(mocker, rpl_config, tmp_path, option, value):
     user_data = tmp_path / "user_data"
     user_data.mkdir()
     outside = tmp_path / "outside"
@@ -84,9 +82,7 @@ def test_remote_pairlist_files_outside_user_data(
 
     exchange = get_patched_exchange(mocker, rpl_config)
 
-    with pytest.raises(
-        OperationalException, match=f"`{option}` must point to a file within"
-    ):
+    with pytest.raises(OperationalException, match=f"`{option}` must point to a file within"):
         PairListManager(exchange, rpl_config)
 
 
@@ -115,9 +111,7 @@ def test_fetch_pairlist_mock_response_html(mocker, rpl_config):
         exchange, pairlistmanager, rpl_config, rpl_config["pairlists"][0], 0
     )
 
-    with pytest.raises(
-        OperationalException, match=r"RemotePairList is not of type JSON\."
-    ):
+    with pytest.raises(OperationalException, match=r"RemotePairList is not of type JSON\."):
         remote_pairlist.fetch_pairlist()
 
 
@@ -149,9 +143,7 @@ def test_fetch_pairlist_timeout_keep_last_pairlist(mocker, rpl_config, caplog):
     pairlist_url = rpl_config["pairlists"][0]["pairlist_url"]
     pairs, _time_elapsed = remote_pairlist.fetch_pairlist()
 
-    assert log_has(
-        f"Error: Was not able to fetch pairlist from: {pairlist_url}", caplog
-    )
+    assert log_has(f"Error: Was not able to fetch pairlist from: {pairlist_url}", caplog)
     assert log_has("Keeping last fetched pairlist", caplog)
     assert pairs == ["BTC/USDT", "ETH/USDT", "LTC/USDT"]
 
@@ -312,18 +304,14 @@ def test_remote_pairlist_blacklist(mocker, rpl_config, caplog, markets, tickers)
 
     assert pairs == ["XRP/USDT"]
 
-    whitelist = remote_pairlist.filter_pairlist(
-        rpl_config["exchange"]["pair_whitelist"], {}
-    )
+    whitelist = remote_pairlist.filter_pairlist(rpl_config["exchange"]["pair_whitelist"], {})
     assert whitelist == ["ETH/USDT"]
 
     assert log_has(f"Blacklist - Filtered out pairs: {pairs}", caplog)
 
 
 @pytest.mark.parametrize("processing_mode", ["filter", "append"])
-def test_remote_pairlist_whitelist(
-    mocker, rpl_config, processing_mode, markets, tickers
-):
+def test_remote_pairlist_whitelist(mocker, rpl_config, processing_mode, markets, tickers):
     mock_response = MagicMock()
 
     mock_response.json.return_value = {"pairs": ["XRP/USDT"], "refresh_period": 60}
@@ -367,12 +355,8 @@ def test_remote_pairlist_whitelist(
 
     assert pairs == ["XRP/USDT"]
 
-    whitelist = remote_pairlist.filter_pairlist(
-        rpl_config["exchange"]["pair_whitelist"], {}
-    )
-    assert whitelist == (
-        ["XRP/USDT"] if processing_mode == "filter" else ["ETH/USDT", "XRP/USDT"]
-    )
+    whitelist = remote_pairlist.filter_pairlist(rpl_config["exchange"]["pair_whitelist"], {})
+    assert whitelist == (["XRP/USDT"] if processing_mode == "filter" else ["ETH/USDT", "XRP/USDT"])
 
 
 @pytest.mark.parametrize(
@@ -429,7 +413,5 @@ def test_remote_pairlist_whitelist_number_assets(
 
     assert pairs == ["ETH/USDT", "XRP/USDT", "TKN/USDT"]
 
-    whitelist = remote_pairlist.filter_pairlist(
-        rpl_config["exchange"]["pair_whitelist"], {}
-    )
+    whitelist = remote_pairlist.filter_pairlist(rpl_config["exchange"]["pair_whitelist"], {})
     assert whitelist == result

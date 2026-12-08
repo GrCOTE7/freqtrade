@@ -99,9 +99,7 @@ def __run_recursive_analysis_bg(config_loc: Config, job_id: str):
     )
 
     def run_analysis(config_loc: Config, pt: Any) -> dict:
-        config_loc = RecursiveAnalysisSubFunctions.calculate_config_overrides(
-            config_loc
-        )
+        config_loc = RecursiveAnalysisSubFunctions.calculate_config_overrides(config_loc)
         strategy_obj = __resolve_strategy_object(config_loc)
         instance = RecursiveAnalysisSubFunctions.initialize_single_recursive_analysis(
             config_loc, strategy_obj, pt
@@ -172,16 +170,12 @@ def __api_get_status(jobid: str, jobcategory=str):
     }
 
 
-@router_recursive.get(
-    "/recursive_analysis/{jobid}", response_model=RecursiveAnalysisResponse
-)
+@router_recursive.get("/recursive_analysis/{jobid}", response_model=RecursiveAnalysisResponse)
 def api_get_recursive_analysis(jobid: str):
     return __api_get_status(jobid, "recursive_analysis")
 
 
-@router_lookahead.get(
-    "/lookahead_analysis/{jobid}", response_model=LookaheadAnalysisResponse
-)
+@router_lookahead.get("/lookahead_analysis/{jobid}", response_model=LookaheadAnalysisResponse)
 def api_get_lookahead_analysis(jobid: str):
     return __api_get_status(jobid, "lookahead_analysis")
 
@@ -192,9 +186,7 @@ def __run_lookahead_analysis_bg(config_loc: Config, job_id: str):
     )
 
     def run_analysis(config_loc: Config, pt: Any) -> dict:
-        config_loc = LookaheadAnalysisSubFunctions.calculate_config_overrides(
-            config_loc
-        )
+        config_loc = LookaheadAnalysisSubFunctions.calculate_config_overrides(config_loc)
         strategy_obj = __resolve_strategy_object(config_loc)
         instance = LookaheadAnalysisSubFunctions.initialize_single_lookahead_analysis(
             config_loc, strategy_obj, pt

@@ -12,9 +12,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
-def _create_background_task_response(
-    jobid: str, job: JobsContainer
-) -> BackgroundTaskStatus:
+def _create_background_task_response(jobid: str, job: JobsContainer) -> BackgroundTaskStatus:
     return BackgroundTaskStatus(
         job_id=jobid,
         job_category=job["category"],
@@ -28,10 +26,7 @@ def _create_background_task_response(
 
 @router.get("/background", response_model=list[BackgroundTaskStatus])
 def background_job_list():
-    return [
-        _create_background_task_response(jobid, job)
-        for jobid, job in ApiBG.jobs.items()
-    ]
+    return [_create_background_task_response(jobid, job) for jobid, job in ApiBG.jobs.items()]
 
 
 @router.get("/background/{jobid}", response_model=BackgroundTaskStatus)
@@ -52,10 +47,7 @@ def background_job_delete_all():
         if job["is_running"]:
             continue
         del ApiBG.jobs[jobid]
-    return [
-        _create_background_task_response(jobid, job)
-        for jobid, job in ApiBG.jobs.items()
-    ]
+    return [_create_background_task_response(jobid, job) for jobid, job in ApiBG.jobs.items()]
 
 
 @router.delete("/background/{jobid}", response_model=BackgroundTaskStatus)

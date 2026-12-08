@@ -39,9 +39,7 @@ try:
     from plotly.offline import plot
     from plotly.subplots import make_subplots
 except ImportError:
-    logger.exception(
-        "Module plotly not found \n Please install using `pip3 install plotly`"
-    )
+    logger.exception("Module plotly not found \n Please install using `pip3 install plotly`")
     sys.exit(1)
 
 
@@ -106,9 +104,7 @@ def init_plotscript(config, markets: list, startup_candles: int = 0):
     }
 
 
-def add_indicators(
-    fig, row, indicators: dict[str, dict], data: pd.DataFrame
-) -> make_subplots:
+def add_indicators(fig, row, indicators: dict[str, dict], data: pd.DataFrame) -> make_subplots:
     """
     Generate all the indicators selected by the user for a specific row, based on the configuration
     :param fig: Plot figure to append to
@@ -194,12 +190,8 @@ def add_max_drawdown(
         drawdown = go.Scatter(
             x=[drawdown.high_date, drawdown.low_date],
             y=[
-                df_comb.loc[
-                    timeframe_to_prev_date(timeframe, drawdown.high_date), "cum_profit"
-                ],
-                df_comb.loc[
-                    timeframe_to_prev_date(timeframe, drawdown.low_date), "cum_profit"
-                ],
+                df_comb.loc[timeframe_to_prev_date(timeframe, drawdown.high_date), "cum_profit"],
+                df_comb.loc[timeframe_to_prev_date(timeframe, drawdown.low_date), "cum_profit"],
             ],
             mode="markers",
             name=f"Max drawdown {drawdown.relative_account_drawdown:.2%}",
@@ -217,9 +209,7 @@ def add_max_drawdown(
     return fig
 
 
-def add_underwater(
-    fig, row, trades: pd.DataFrame, starting_balance: float
-) -> make_subplots:
+def add_underwater(fig, row, trades: pd.DataFrame, starting_balance: float) -> make_subplots:
     """
     Add underwater plots
     """
@@ -398,9 +388,7 @@ def plot_area(
         # make lines invisible to get the area plotted, only.
         line = {"color": "rgba(255,255,255,0)"}
         # TODO: Figure out why scattergl causes problems plotly/plotly.js#2284
-        trace_a = go.Scatter(
-            x=data.date, y=data[indicator_a], showlegend=False, line=line
-        )
+        trace_a = go.Scatter(x=data.date, y=data[indicator_a], showlegend=False, line=line)
         trace_b = go.Scatter(
             x=data.date,
             y=data[indicator_b],
@@ -538,9 +526,7 @@ def generate_candlestick_graph(
             fig.add_trace(scatter, 1, 1)
 
     # Add Bollinger Bands
-    fig = plot_area(
-        fig, 1, data, "bb_lowerband", "bb_upperband", label="Bollinger Band"
-    )
+    fig = plot_area(fig, 1, data, "bb_lowerband", "bb_upperband", label="Bollinger Band")
     # prevent bb_lower and bb_upper from plotting
     try:
         del plot_config["main_plot"]["bb_lowerband"]
@@ -624,9 +610,7 @@ def generate_profit_graph(
     fig["layout"]["yaxis3"].update(title=f"Profit {stake_currency}")
     fig["layout"]["yaxis4"].update(title="Trade count")
     fig["layout"]["yaxis5"].update(title="Underwater Plot")
-    fig["layout"]["yaxis6"].update(
-        title="Underwater Plot Relative (%)", tickformat=",.2%"
-    )
+    fig["layout"]["yaxis6"].update(title="Underwater Plot Relative (%)", tickformat=",.2%")
     fig["layout"]["xaxis"]["rangeslider"].update(visible=False)
     fig.update_layout(modebar_add=["v1hovermode", "toggleSpikeLines"])
 
@@ -661,9 +645,7 @@ def generate_plot_filename(pair: str, timeframe: str) -> str:
     return file_name
 
 
-def store_plot_file(
-    fig, filename: str, directory: Path, auto_open: bool = False
-) -> None:
+def store_plot_file(fig, filename: str, directory: Path, auto_open: bool = False) -> None:
     """
     Generate a plot html file from pre populated fig plotly object
     :param fig: Plotly Figure to plot
@@ -696,9 +678,7 @@ def load_and_plot_trades(config: Config):
     IStrategy.dp = DataProvider(config, exchange)
     strategy.ft_bot_start()
     strategy_safe_wrapper(strategy.bot_loop_start)(current_time=datetime.now(UTC))
-    plot_elements = init_plotscript(
-        config, list(exchange.markets), strategy.startup_candle_count
-    )
+    plot_elements = init_plotscript(config, list(exchange.markets), strategy.startup_candle_count)
     timerange = plot_elements["timerange"]
     trades = plot_elements["trades"]
     pair_counter = 0
@@ -720,9 +700,7 @@ def load_and_plot_trades(config: Config):
             trades=trades_pair,
             indicators1=config.get("indicators1", []),
             indicators2=config.get("indicators2", []),
-            plot_config=(
-                strategy.plot_config if hasattr(strategy, "plot_config") else {}
-            ),
+            plot_config=(strategy.plot_config if hasattr(strategy, "plot_config") else {}),
         )
 
         store_plot_file(
@@ -742,9 +720,7 @@ def plot_profit(config: Config) -> None:
     in helping out to find a good algorithm.
     """
     if "timeframe" not in config:
-        raise OperationalException(
-            "Timeframe must be set in either config or via --timeframe."
-        )
+        raise OperationalException("Timeframe must be set in either config or via --timeframe.")
 
     exchange = ExchangeResolver.load_exchange(config)
     plot_elements = init_plotscript(config, list(exchange.markets))

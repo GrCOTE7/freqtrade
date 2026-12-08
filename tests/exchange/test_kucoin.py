@@ -18,15 +18,11 @@ from tests.exchange.test_exchange import ccxt_exceptionhandlers
         (0.98, 220 * 0.98, "sell"),
     ],
 )
-def test_create_stoploss_order_kucoin(
-    default_conf, mocker, limitratio, expected, side, order_type
-):
+def test_create_stoploss_order_kucoin(default_conf, mocker, limitratio, expected, side, order_type):
     api_mock = MagicMock()
     order_id = f"test_prod_buy_{randint(0, 10**6)}"
 
-    api_mock.create_order = MagicMock(
-        return_value={"id": order_id, "info": {"foo": "bar"}}
-    )
+    api_mock.create_order = MagicMock(return_value={"id": order_id, "info": {"foo": "bar"}})
     default_conf["dry_run"] = False
     mocker.patch(f"{EXMS}.amount_to_precision", lambda s, x, y: y)
     mocker.patch(f"{EXMS}.price_to_precision", lambda s, x, y, **kwargs: y)
@@ -79,9 +75,7 @@ def test_create_stoploss_order_kucoin(
 
     # test exception handling
     with pytest.raises(DependencyException):
-        api_mock.create_order = MagicMock(
-            side_effect=ccxt.InsufficientFunds("0 balance")
-        )
+        api_mock.create_order = MagicMock(side_effect=ccxt.InsufficientFunds("0 balance"))
         exchange = get_patched_exchange(mocker, default_conf, api_mock, "kucoin")
         exchange.create_stoploss(
             pair="ETH/BTC",
