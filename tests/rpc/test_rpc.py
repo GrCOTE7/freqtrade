@@ -1513,7 +1513,8 @@ def test_rpc_force_entry_disabled(mocker, default_conf) -> None:
         rpc._rpc_force_entry(pair, None)
 
 
-def test_rpc_force_entry_wrong_mode(mocker, default_conf) -> None:
+@pytest.mark.usefixtures("init_persistence")
+def test_rpc_force_entry_wrong_mode(mocker, default_conf, fee) -> None:
     default_conf["force_entry_enable"] = True
     mocker.patch("freqtrade.rpc.telegram.Telegram", MagicMock())
 
@@ -1528,6 +1529,17 @@ def test_rpc_force_entry_wrong_mode(mocker, default_conf) -> None:
     freqtradebot.strategy.can_short = False
     with pytest.raises(RPCException, match=r"strategy does not allow shorts"):
         rpc._rpc_force_entry(pair, None, order_side=SignalDirection.SHORT)
+
+    # The check only applies to new trades - an open short can still be increased
+    create_mock_trades(fee, is_short=True)
+    freqtradebot.strategy.position_adjustment_enable = True
+    execute_entry_mock = mocker.patch.object(freqtradebot, "execute_entry", return_value=True)
+    for order_side in (SignalDirection.LONG, SignalDirection.SHORT):
+        execute_entry_mock.reset_mock()
+        rpc._rpc_force_entry("XRP/BTC", None, order_side=order_side, stake_amount=0.01)
+        assert execute_entry_mock.call_count == 1
+        assert execute_entry_mock.call_args.kwargs["is_short"] is True
+        assert execute_entry_mock.call_args.kwargs["mode"] == "pos_adjust"
 
 
 @pytest.mark.parametrize(

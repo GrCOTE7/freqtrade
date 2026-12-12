@@ -1123,25 +1123,23 @@ class RPC:
                 raise RPCException("Failed to exit trade.")
             return {"result": f"Created exit order for trade {trade_id}."}
 
-    def _force_entry_side_validations(self, order_side: SignalDirection) -> None:
+    def _force_entry_side_validations(self, is_short: bool) -> None:
         """
         Check that the bot can enter on this side - independent of the pair.
         :raises RPCException: if it can't
         """
-        if order_side == SignalDirection.SHORT and self._freqtrade.trading_mode == TradingMode.SPOT:
+        if is_short and self._freqtrade.trading_mode == TradingMode.SPOT:
             raise RPCException("Can't go short on Spot markets.")
 
-        if order_side == SignalDirection.SHORT and not self._freqtrade.strategy.can_short:
+        if is_short and not self._freqtrade.strategy.can_short:
             raise RPCException("Can't go short: the strategy does not allow shorts (can_short).")
 
-    def _force_entry_validations(self, pair: str, order_side: SignalDirection):
+    def _force_entry_validations(self, pair: str):
         if not self._freqtrade.config.get("force_entry_enable", False):
             raise RPCException("Force_entry not enabled.")
 
         if self._freqtrade.state != State.RUNNING:
             raise RPCException("trader is not running")
-
-        self._force_entry_side_validations(order_side)
 
         if pair not in self._freqtrade.exchange.get_markets(tradable_only=True):
             raise RPCException("Symbol does not exist or market is not active.")
@@ -1167,7 +1165,7 @@ class RPC:
         Handler for forcebuy <asset> <price>
         Buys a pair trade at the given or current price
         """
-        self._force_entry_validations(pair, order_side)
+        self._force_entry_validations(pair)
 
         # check if valid pair
 
@@ -1186,6 +1184,8 @@ class RPC:
                     f"and has open order {','.join(trade.open_orders_ids)}"
                 )
         else:
+            # Only apply side check for new trades.
+            self._force_entry_side_validations(is_short)
             if Trade.get_open_trade_count() >= self._config["max_open_trades"]:
                 raise RPCException("Maximum number of trades is reached.")
 

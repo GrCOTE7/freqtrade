@@ -1695,7 +1695,7 @@ class Telegram(RPCHandler):
         else:
             try:
                 # Don't offer pairs for a side the bot can't enter
-                self._rpc._force_entry_side_validations(order_side)
+                self._rpc._force_entry_side_validations(order_side == SignalDirection.SHORT)
             except RPCException as e:
                 await self._send_msg(str(e), ParseMode.HTML)
                 return
