@@ -13,7 +13,7 @@ else {
     Write-Output ".venv est déjà activé."
 }
 
-$url = "http://localhost:8081"
+$url = "http://localhost:8081/dashboard"
 $pingUrl = "$url/api/v1/ping"
 
 function Test-BotApi {
@@ -59,7 +59,7 @@ $browserJob = Start-Job -ScriptBlock {
 # freqtrade trade -s Str001 -c user_data/bots/config1.json --db-url sqlite:///user_data/bots/trades1.dryrun.sqlite
 # Lance cette commande :
 try {
-    freqtrade trade -s Str001 -c user_data/bots/config1.json --db-url sqlite:///user_data/bots/trades1.dryrun.sqlite
+    freqtrade trade -c user_data/bots/config1.json --db-url sqlite:///user_data/bots/trades1.dryrun.sqlite
 }
 finally {
     # La tâche d'ouverture du navigateur n'est plus utile une fois le bot arrêté.
