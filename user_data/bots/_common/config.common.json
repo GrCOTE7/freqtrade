@@ -1,0 +1,87 @@
+{
+  "$schema": "https://schema.freqtrade.io/schema.json",
+  "max_open_trades": 20,
+  "stake_currency": "USD",
+  "stake_amount": 100,
+  "tradable_balance_ratio": 0.8,
+  "fiat_display_currency": "USD",
+  "dry_run": true,
+  "dry_run_wallet": 2500,
+  "cancel_open_orders_on_exit": false,
+  "trading_mode": "spot",
+  "margin_mode": "",
+  "unfilledtimeout": {
+    "entry": 10,
+    "exit": 10,
+    "exit_timeout_count": 0,
+    "unit": "minutes"
+  },
+  "entry_pricing": {
+    "price_side": "same",
+    "use_order_book": true,
+    "order_book_top": 1,
+    "price_last_balance": 0.0,
+    "check_depth_of_market": {
+      "enabled": false,
+      "bids_to_ask_delta": 1
+    }
+  },
+  "exit_pricing": {
+    "price_side": "same",
+    "use_order_book": true,
+    "order_book_top": 1
+  },
+  "download_trades": true,
+  "exchange": {
+    "name": "kraken",
+    "key": "",
+    "secret": "",
+    "ccxt_config": {},
+    "ccxt_async_config": {},
+    "pair_whitelist": [],
+    "pair_blacklist": [
+      "AUD/USD",
+      "EUR/USD",
+      "EUROP/USD",
+      "EURC/USD",
+      "GBP/USD",
+      "POL/USD",
+      "SOFID/USD",
+      "USDC/USD",
+      "USDE/USD",
+      "USDG/USD",
+      "USDT/USD"
+    ]
+  },
+  "pairlists": [
+    {
+      "method": "VolumePairList",
+      "number_assets": 100,
+      "sort_key": "quoteVolume",
+      "min_value": 0,
+      "refresh_period": 1800
+    }
+  ],
+  "telegram": {
+    "enabled": false,
+    "token": "",
+    "chat_id": ""
+  },
+  "api_server": {
+    "enabled": true,
+    "listen_ip_address": "0.0.0.0",
+    "listen_port": 8000,
+    "verbosity": "error",
+    "enable_openapi": false,
+    "jwt_secret_key": "REMPLACE_PAR_ENV_FT_JWT_SECRET_KEY",
+    "ws_token": "REMPLACE_PAR_ENV_FT_WS_TOKEN",
+    "CORS_origins": [],
+    "username": "ftadmin",
+    "password": "REMPLACE_PAR_ENV_FT_API_PASSWORD"
+  },
+  "initial_state": "running",
+  "force_entry_enable": false,
+  "internals": {
+    "process_throttle_secs": 15
+  }
+}
