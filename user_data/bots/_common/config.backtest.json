@@ -1,0 +1,36 @@
+{
+  "exchange": {
+    "name": "binance",
+    "pair_whitelist": [
+      "AAVE/USDT",
+      "ADA/USDT",
+      "ATOM/USDT",
+      "AVAX/USDT",
+      // "BCH/USDT",
+      "BNB/USDT",
+      "BTC/USDT",
+      // "DOGE/USDT",
+      // "DOT/USDT",
+      // "ETC/USDT",
+      // "ETH/USDT",
+      // "FIL/USDT",
+      // "LINK/USDT",
+      // "LTC/USDT",
+      // "NEAR/USDT",
+      // "SOL/USDT",
+      // "TRX/USDT",
+      // "UNI/USDT",
+      // "XLM/USDT",
+      // "XRP/USDT"
+    ]
+  },
+  "stake_currency": "USDT",
+  "max_open_trades": 10,
+  "fee": 0.0016,
+  "download_trades": false,
+  "pairlists": [
+    {
+      "method": "StaticPairList"
+    }
+  ]
+}
