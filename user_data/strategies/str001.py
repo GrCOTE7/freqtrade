@@ -476,7 +476,7 @@ class Str001(IStrategy):
         current_profit: float,
         **kwargs,
     ) -> float:
-         # Distance sous le prix : 20% au départ, +1% pour chaque +10% de profit
+        # Distance sous le prix : 20% au départ, +1% pour chaque +10% de profit
         # (donc +0.5% de distance pour +5% de profit)
         distance = 0.20 + (current_profit * 0.10)
 
@@ -486,8 +486,7 @@ class Str001(IStrategy):
         stop_price = current_rate * (1 - distance)
 
         return stoploss_from_absolute(
-            stop_price, current_rate=current_rate,
-            is_short=trade.is_short, leverage=trade.leverage
+            stop_price, current_rate=current_rate, is_short=trade.is_short, leverage=trade.leverage
         )
 
     def custom_stoploss_first(
