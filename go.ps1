@@ -65,3 +65,5 @@ finally {
     # La tâche d'ouverture du navigateur n'est plus utile une fois le bot arrêté.
     Remove-Job -Job $browserJob -Force -ErrorAction SilentlyContinue
 }
+
+
