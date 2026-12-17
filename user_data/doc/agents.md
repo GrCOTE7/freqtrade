@@ -1,5 +1,7 @@
 # Équipe d'Agents — Laboratoire de R&D de Stratégies Freqtrade
 
+* [ ] Mettre en place un AIT (AI Team)
+
 > Document de constitution. Version 1.0.
 > Objet : définir les rôles, responsabilités et garde-fous de l'équipe d'agents
 > chargée de concevoir, tester et valider des stratégies de trading pour Freqtrade.
