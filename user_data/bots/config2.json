@@ -1,5 +1,5 @@
 {
-  "bot_name": "BT1",
+  "bot_name": "Bt001",
   "strategy": "Str001",
   
   "entry_pricing": {
@@ -33,5 +33,5 @@
   "api_server": {
     "listen_port": 8082
   },
-  "add_config_files": ["_common/config.common.json"]  
+  "add_config_files": ["_common/config.backtest.json"]  
 }
