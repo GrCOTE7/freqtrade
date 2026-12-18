@@ -2,6 +2,8 @@
   "bot_name": "Bt001",
   "strategy": "Str001",
   
+  "timeframe": "1h",
+  
   "entry_pricing": {
     "price_side": "same",
     "use_order_book": true,
@@ -23,15 +25,12 @@
     "use_order_book": true,
     "order_book_top": 1
   },
-  
+
   "telegram": {
     "enabled": false,
     "token": "",
     "chat_id": ""
   },
-  
-  "api_server": {
-    "listen_port": 8082
-  },
-  "add_config_files": ["_common/config.backtest.json"]  
+
+  "add_config_files": ["_common/config.backtest.json"]
 }
