@@ -42,6 +42,7 @@ python user_data/backtest_runner.py backtesting `
     -s $strategy `
     -c $config `
     --datadir $datadir `
+    --timeframe "5m" `
     --timerange "${start_date}-${end_date}"
 
 exit $LASTEXITCODE

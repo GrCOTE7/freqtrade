@@ -1,9 +1,7 @@
 {
   "bot_name": "Bt001",
   "strategy": "Str001",
-  
-  "timeframe": "1h",
-  
+
   "entry_pricing": {
     "price_side": "same",
     "use_order_book": true,
