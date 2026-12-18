@@ -59,7 +59,7 @@ $browserJob = Start-Job -ScriptBlock {
 # freqtrade trade -s Str001 -c user_data/bots/config1.json --db-url sqlite:///user_data/bots/trades1.dryrun.sqlite
 # Lance cette commande :
 try {
-    freqtrade trade -c user_data/bots/config1.json --db-url sqlite:///user_data/bots/trades1.dryrun.sqlite
+    freqtrade trade -c user_data/bots/config_dr.json --db-url sqlite:///user_data/bots/trades1.dryrun.sqlite
 }
 finally {
     # La tâche d'ouverture du navigateur n'est plus utile une fois le bot arrêté.
