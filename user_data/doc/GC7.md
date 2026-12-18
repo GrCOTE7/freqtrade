@@ -23,3 +23,13 @@ freqtrade trade -c user_data/bots/config1.json --db-url sqlite:///user_data/bots
 
 Bot 2 : bt1 de Str1
 freqtrade trade -s Str001 -c user_data/bots/config2.json --db-url sqlite:///user_data/bots/trades.bt1.sqlite
+
+---
+
+Charger data :
+
+freqtrade download-data --config F:\freqtrade\user_data\bots\config_bt.json --timeframe 1h --timerange 20220101-20270101
+
+Voir data parésentes
+
+freqtrade list-data --config F:\freqtrade\user_data\bots\config_bt.json --show-timerange
