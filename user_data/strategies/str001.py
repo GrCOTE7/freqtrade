@@ -85,6 +85,7 @@ class Str001(IStrategy):
 
     # Minimal ROI designed for the strategy.
     # This attribute will be overridden if the config file contains "minimal_roi".
+    # le 0.75 ci-dessus correspond au ROI minimal de 75% de profità atteindre pour sortir.
     minimal_roi = {
         # "120": 0.0,  # exit after 120 minutes at break even
         # "60": 0.01,
@@ -138,7 +139,7 @@ class Str001(IStrategy):
     )
 
     # Number of candles the strategy requires before producing valid signals
-    startup_candle_count: int = 200
+    startup_candle_count: int = 210
 
     # Optional order type mapping.
     order_types = {

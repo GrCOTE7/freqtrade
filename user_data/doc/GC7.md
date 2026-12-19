@@ -26,10 +26,15 @@ freqtrade trade -s Str001 -c user_data/bots/config2.json --db-url sqlite:///user
 
 ---
 
-Charger data :
+Charger data (dossier partagé lu par `bt.ps1`) :
 
-freqtrade download-data --config F:\freqtrade\user_data\bots\config_bt.json --timeframe 1h --timerange 20220101-20270101
+freqtrade download-data --config F:\freqtrade\user_data\bots\config_bt.json --datadir F:\freqtrade\user_data\bots\_shared\data\binance --timeframe 1h --timerange 20210323-20270101
+Ajouter -- erase pour forcer le cmplet retéléchargement ou effacer les data
 
-Voir data parésentes
+Voir data présentes :
 
-freqtrade list-data --config F:\freqtrade\user_data\bots\config_bt.json --show-timerange
+freqtrade list-data --config F:\freqtrade\user_data\bots\config_bt.json --datadir F:\freqtrade\user_data\bots\_shared\data\binance --show-timerange
+
+> `user_data/data/binance` est une jonction NTFS vers `user_data/bots/_shared/data/binance` :
+> les deux chemins désignent le même dossier. Sans `--datadir`, la commande fonctionne donc
+> aussi (à condition de la lancer depuis `F:\freqtrade`).
