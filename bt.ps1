@@ -21,8 +21,8 @@ $config     = "user_data/bots/config_bt.json"
 # --datadir pointe directement sur le dossier de l'exchange :
 # freqtrade n'ajoute PAS le nom de l'exchange quand --datadir est fourni.
 $datadir    = "user_data/bots/_shared/data/binance"
-$start_date = "20240101"
-$end_date   = "20261231"
+$start_date = "20230323"
+$end_date   = "20270101"
 
 # -----------------------------------------------------------
 # Commande freqtrade backtesting
@@ -38,11 +38,12 @@ Write-Output ""
 
 # Lanceur local dans user_data/ : nettoyage des sessions CCXT en fin de backtest.
 # (Aucune modification du code freqtrade.)
+# --timeframe "5m" `
+
 python user_data/backtest_runner.py backtesting `
-    -s $strategy `
-    -c $config `
-    --datadir $datadir `
-    --timeframe "5m" `
-    --timerange "${start_date}-${end_date}"
+-s $strategy `
+-c $config `
+--datadir $datadir `
+--timerange "${start_date}-${end_date}"
 
 exit $LASTEXITCODE
