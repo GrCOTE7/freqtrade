@@ -21,9 +21,8 @@ $config     = "user_data/bots/config_bt.json"
 # --datadir pointe directement sur le dossier de l'exchange :
 # freqtrade n'ajoute PAS le nom de l'exchange quand --datadir est fourni.
 $datadir    = "user_data/bots/_shared/data/binance"
-$start_date = "20230323"
-$end_date   = "20270101"
-
+$start_date = "20250323"
+$end_date   = "20261219"
 # -----------------------------------------------------------
 # Commande freqtrade backtesting
 # -----------------------------------------------------------

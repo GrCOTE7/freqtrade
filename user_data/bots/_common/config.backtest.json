@@ -1,15 +1,19 @@
 {
-    "stake_amount": 100,
+  "stake_amount": 100,
     "exchange": {
         "name": "binance",
         "pair_whitelist": [
             "BNB/USDT",
             "BTC/USDT",
-            "ETH/USDT"
+            "DOGE/USDT",
+            "ETC/USDT",
+            "ETH/USDT",
+            "SOL/USDT",
+            "XRP/USDT"
         ]
     },
     "stake_currency": "USDT",
-    "max_open_trades": 2,
+    "max_open_trades": 5,
     "fee": 0.0016,
     "dry_run": true,
     "trading_mode": "spot",
