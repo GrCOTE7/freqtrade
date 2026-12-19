@@ -14,15 +14,15 @@
       "trailing_only_offset_is_reached": false
     },
     "max_open_trades": {
-      "max_open_trades": 5
+      "max_open_trades": 10
     },
     "buy": {
-      "buy_rsi": 39
+      "buy_rsi": 15
     },
     "sell": {
-      "sell_rsi": 71
+      "sell_rsi": 57
     }
   },
   "ft_stratparam_v": 1,
-  "export_time": "2026-12-19 16:53:48.520763+00:00"
+  "export_time": "2026-12-19 17:13:49.638719+00:00"
 }
