@@ -17,9 +17,12 @@ user_data/data/
 user_data/backtest_results/*.json
 user_data/backtest_results/*.zip
 
+user_data/hyperopt_results/
+
 freqtrade-plot.html
 freqtrade-profit-plot.html
 freqtrade/rpc/api_server/ui/*
+
 
 # Macos related
 .DS_Store
