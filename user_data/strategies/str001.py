@@ -86,17 +86,12 @@ class Str001(IStrategy):
     # Minimal ROI designed for the strategy.
     # This attribute will be overridden if the config file contains "minimal_roi".
     # le 0.75 ci-dessus correspond au ROI minimal de 75% de profità atteindre pour sortir.
-    minimal_roi = {
-        "0": 0.10,  # +10 % immédiatement (trades à fort momentum)
-        "120": 0.05,  # +5 % après 2 heures
-        "360": 0.02,  # +2 % après 6 heures
-        "720": 0.0,  # sortie à l'équilibre après 12 heures
-    }
+    minimal_roi = {}
 
     # Optimal stoploss designed for the strategy.
     # This attribute will be overridden if the config file contains "stoploss".
     # exemple de stop loss initial à -0.2 → -20%
-    stoploss = -0.08
+    stoploss = -0.15
 
     # 👇 C'EST ICI QU'IL FAUT METTRE UN STOP-LOSS PERSONNALISÉ👇
     use_custom_stoploss = False
@@ -557,7 +552,7 @@ class Str001(IStrategy):
         # Retourner le prix d'entrée proposé (ou un prix personnalisé)
         return proposed_rate  # ou current_order_rate
 
-    def custom_exit(
+    def custom_exit_desactivate(
         self,
         pair: str,
         trade: Trade,
