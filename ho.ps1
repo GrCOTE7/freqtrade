@@ -30,16 +30,16 @@ $end_date      = "20250323"
 # tu risques le surapprentissage.
 
 # $spaces        = @("buy", "sell", "roi", "stoploss")
-$spaces        = @("buy", "sell")
+$spaces        = @("buy", "sell", "stoploss", "trailing")
 
 # Fonction de perte (ce que l'optimiseur cherche à maximiser/minimiser).
 # Options courantes : OnlyProfitHyperOptLoss, SharpeHyperOptLoss,
 # SortinoHyperOptLoss, CalmarHyperOptLoss, MaxDrawDownHyperOptLoss,
 # ProfitDrawDownHyperOptLoss, MultiMetricHyperOptLoss
-$hyperopt_loss = "SharpeHyperOptLoss"
+$hyperopt_loss = "OnlyProfitHyperOptLoss"
 
 $epochs        = 200          # nombre d'itérations
-$min_trades    = 30           # filtre les paramètres qui font trop peu de trades
+$min_trades    = 100          # filtre les paramètres qui font trop peu de trades
 $job_workers   = -1           # -1 = tous les cœurs disponibles
 
 # -----------------------------------------------------------

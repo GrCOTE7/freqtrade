@@ -1,5 +1,7 @@
 {
-    "stake_amount": 100,
+    "max_open_trades": 15,
+    "stake_amount": 10,
+    "stake_currency": "USDT",
     "exchange": {
         "name": "binance",
         "pair_whitelist": [
@@ -25,8 +27,6 @@
             "XRP/USDT"
         ]
     },
-    "stake_currency": "USDT",
-    "max_open_trades": 10,
     "fee": 0.0016,
     "dry_run": true,
     "trading_mode": "spot",

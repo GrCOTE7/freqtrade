@@ -10,6 +10,19 @@
 
 # Minimal ROI illimité, mais visant le 20%
 
+# charger les data pour backtesting
+# docker run --rm -v "G:\devs\freqtrade\user_data:/freqtrade/user_data" freqtradeorg/freqtrade:stable download-data -c /freqtrade/user_data/config.json -c /freqtrade/user_data/config.backtest.json --timerange 20210101-20261201
+
+# Bilan des data pour le backtesting
+# docker run --rm -v "G:\devs\freqtrade\user_data:/freqtrade/user_data" freqtradeorg/freqtrade:stable list-data --show-timerange -c /freqtrade/user_data/config.json -c /freqtrade/user_data/config.backtest.json
+
+#  lancer le backtesting
+# docker run --rm -v "G:\devs\freqtrade\user_data:/freqtrade/user_data" `
+#   freqtradeorg/freqtrade:stable backtesting `
+#   -c /freqtrade/user_data/config.json `
+#   -c /freqtrade/user_data/config.backtest.json `
+#   -s Str001 --timerange 20210101-20261201
+
 import numpy as np
 import pandas as pd
 from datetime import datetime, timedelta, timezone
@@ -72,25 +85,46 @@ class Gc7Strategy001(IStrategy):
 
     # Minimal ROI designed for the strategy.
     # This attribute will be overridden if the config file contains "minimal_roi".
+    # le 0.75 ci-dessus correspond au ROI minimal de 75% de profità atteindre pour sortir.
     minimal_roi = {
         # "120": 0.0,  # exit after 120 minutes at break even
         # "60": 0.01,
         # "30": 0.02,
-        "0": 0.35,
+        "0": 0.75,
     }
 
     # Optimal stoploss designed for the strategy.
     # This attribute will be overridden if the config file contains "stoploss".
+    # exemple de stop loss initial à -0.2 → -20%
     stoploss = -0.20
 
-    # Trailing stoploss
+    # 👇 C'EST ICI QU'IL FAUT METTRE UN STOP-LOSS PERSONNALISÉ👇
+    use_custom_stoploss = False
     trailing_stop = False
-    # trailing_only_offset_is_reached = False
-    # trailing_stop_positive = 0.01
-    # trailing_stop_positive_offset = 0.0  # Disabled / not configured
+    # 👆 ---------------------------------------------------- 👆
+
+    # 👇 OU 👇
+
+    # # Activation du trailing stop
+    # trailing_stop = True
+
+    # # Écart de 5% sous le plus haut
+    # trailing_stop_positive = 0.05
+
+    # # Le trailing s'active une fois +5% de profit atteint
+    # trailing_stop_positive_offset = 0.05
+
+    # # Le stop loss initial reste en place jusqu'à ce que l'offset soit atteint
+    # trailing_only_offset_is_reached = True  # trailing_stop = False
+
+    # 👆 ---------------------------------------------------- 👆
+    # trailing_stop = True
+    # trailing_stop_positive = 0.054
+    # trailing_stop_positive_offset = 0.154
+    # trailing_only_offset_is_reached = True  # trailing_stop = False
 
     # Optimal timeframe for the strategy.
-    timeframe = "5m"
+    timeframe = "1h"
 
     # Run "populate_indicators()" only for new candle.
     process_only_new_candles = True
@@ -101,15 +135,16 @@ class Gc7Strategy001(IStrategy):
     ignore_roi_if_entry_signal = False
 
     # Hyperoptable parameters - load charge valeur hyperopt
-    buy_rsi = IntParameter(low=1, high=50, default=10, space="buy", optimize=True, load=False)
-    sell_rsi = IntParameter(low=50, high=100, default=70, space="sell", optimize=True, load=False)
-    short_rsi = IntParameter(low=51, high=100, default=70, space="sell", optimize=True, load=False)
-    exit_short_rsi = IntParameter(
-        low=1, high=50, default=30, space="sell", optimize=True, load=False
-    )
+    buy_rsi = IntParameter(low=15, high=45, default=24, space="buy", optimize=True, load=True)
+    sell_rsi = IntParameter(low=55, high=83, default=70, space="sell", optimize=True, load=True)
+    # short_rsi = IntParameter(low=55, high=85, default=70, space="sell", optimize=True, load=False)
+    # exit_short_rsi = IntParameter(
+    #     low=15, high=45, default=30, space="buy", optimize=True, load=False
+    # )
 
     # Number of candles the strategy requires before producing valid signals
-    startup_candle_count: int = 200
+    # 300 bougies 1h = 12,5 jours → couvre EMA50 sur BTC 4h (50 × 4h = 200h = 200 bougies 1h) + marge
+    startup_candle_count: int = 300
 
     # Optional order type mapping.
     order_types = {
@@ -150,8 +185,9 @@ class Gc7Strategy001(IStrategy):
                             ]
         """
         return [
-            ("ETH/USD", "1d"),
-            ("BTC/USD", "1d"),
+            # ("ETH/USDT", "1d"),
+            # BTC 4h pour le filtre de régime (EMA50 sur 4h → 50 × 4h = 200h ≈ 200 bougies 1h)
+            ("BTC/USDT", "4h"),
         ]
 
     def populate_indicators(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
@@ -372,6 +408,17 @@ class Gc7Strategy001(IStrategy):
                 dataframe['best_ask'] = ob['asks'][0][0]
         """
 
+        # --- Régime BTC 4h (EMA50) ---
+        # On aligne la dernière bougie 4h CLOSE de BTC sur chaque bougie 1h du pair courant.
+        # Colonne créée par merge_informative_pair : "btc_regime_4h" (suffixe _4h).
+        btc = self.dp.get_pair_dataframe(pair="BTC/USDT", timeframe="4h")
+        if btc is not None and len(btc) > 0:
+            btc["ema50"] = btc["close"].ewm(span=50, adjust=False).mean()
+            btc["btc_regime"] = (btc["close"] > btc["ema50"]).map({True: "bull", False: "bear"})
+            dataframe = merge_informative_pair(dataframe, btc, self.timeframe, "4h", ffill=True)
+        else:
+            dataframe["btc_regime_4h"] = "unknown"
+
         return dataframe
 
     def populate_entry_trend(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
@@ -388,20 +435,22 @@ class Gc7Strategy001(IStrategy):
                 & (dataframe["tema"] <= dataframe["bb_middleband"])  # Guard: tema below BB middle
                 & (dataframe["tema"] > dataframe["tema"].shift(1))  # Guard: tema is raising
                 & (dataframe["volume"] > 0)  # Make sure Volume is not 0
+                # Filtre régime : on n'autorise le long qu'en régime BTC haussier
+                & (dataframe["btc_regime_4h"] == "bull")
             ),
             "enter_long",
         ] = 1
 
-        dataframe.loc[
-            (
-                # Signal: RSI crosses above 70
-                (qtpylib.crossed_above(dataframe["rsi"], self.short_rsi.value))
-                & (dataframe["tema"] > dataframe["bb_middleband"])  # Guard: tema above BB middle
-                & (dataframe["tema"] < dataframe["tema"].shift(1))  # Guard: tema is falling
-                & (dataframe["volume"] > 0)  # Make sure Volume is not 0
-            ),
-            "enter_short",
-        ] = 1
+        # dataframe.loc[
+        #     (
+        #         # Signal: RSI crosses above 70
+        #         (qtpylib.crossed_above(dataframe["rsi"], self.short_rsi.value))
+        #         & (dataframe["tema"] > dataframe["bb_middleband"])  # Guard: tema above BB middle
+        #         & (dataframe["tema"] < dataframe["tema"].shift(1))  # Guard: tema is falling
+        #         & (dataframe["volume"] > 0)  # Make sure Volume is not 0
+        #     ),
+        #     "enter_short",
+        # ] = 1
 
         return dataframe
 
@@ -414,8 +463,8 @@ class Gc7Strategy001(IStrategy):
         """
         dataframe.loc[
             (
-                # Signal: RSI crosses above 70
-                (qtpylib.crossed_above(dataframe["rsi"], self.sell_rsi.value))
+                # Signal: RSI is ABOVE 70 (changed from crossed_above)
+                (dataframe["rsi"] > self.sell_rsi.value)
                 & (dataframe["tema"] > dataframe["bb_middleband"])  # Guard: tema above BB middle
                 & (dataframe["tema"] < dataframe["tema"].shift(1))  # Guard: tema is falling
                 & (dataframe["volume"] > 0)  # Make sure Volume is not 0
@@ -423,24 +472,20 @@ class Gc7Strategy001(IStrategy):
             "exit_long",
         ] = 1
 
-        dataframe.loc[
-            (
-                # Signal: RSI crosses above 30
-                (qtpylib.crossed_above(dataframe["rsi"], self.exit_short_rsi.value))
-                &
-                # Guard: tema below BB middle
-                (dataframe["tema"] <= dataframe["bb_middleband"])
-                & (dataframe["tema"] > dataframe["tema"].shift(1))  # Guard: tema is raising
-                & (dataframe["volume"] > 0)  # Make sure Volume is not 0
-            ),
-            "exit_short",
-        ] = 1
+        # dataframe.loc[
+        #     (
+        #         # Signal: RSI is BELOW 30 (changed from crossed_above)
+        #         (dataframe["rsi"] < self.exit_short_rsi.value)
+        #         &
+        #         # Guard: tema below BB middle
+        #         (dataframe["tema"] <= dataframe["bb_middleband"])
+        #         & (dataframe["tema"] > dataframe["tema"].shift(1))  # Guard: tema is raising
+        #         & (dataframe["volume"] > 0)  # Make sure Volume is not 0
+        #     ),
+        #     "exit_short",
+        # ] = 1
 
         return dataframe
-
-        # Non utilisé dans cette STR mais gardée pour référence et peut-être appliquer + tard
-        # → Custom dynamic SL
-        # use_custom_stoploss = True#       # * [ ] ← ICI, au niveau class pour activer le SL dynamique
 
     def custom_stoploss(
         self,
@@ -451,21 +496,38 @@ class Gc7Strategy001(IStrategy):
         current_profit: float,
         **kwargs,
     ) -> float:
-        # À +30% de profit : on sécurise au moins +10%
+        # Distance sous le prix : 20% au départ, +1% pour chaque +10% de profit
+        # (donc +0.5% de distance pour +5% de profit)
+        distance = 0.20 + (current_profit * 0.10)
+
+        # Plafond de sécurité pour éviter une distance absurde en cas de très gros profit
+        distance = min(distance, 0.30)
+
+        stop_price = current_rate * (1 - distance)
+
+        return stoploss_from_absolute(
+            stop_price, current_rate=current_rate, is_short=trade.is_short, leverage=trade.leverage
+        )
+
+    def custom_stoploss_first(
+        self,
+        pair: str,
+        trade: "Trade",
+        current_time: datetime,
+        current_rate: float,
+        current_profit: float,
+        **kwargs,
+    ) -> float:
+        # À +30% : sécurise +15% (buffer 15%)
         if current_profit >= 0.30:
-            return stoploss_from_open(
-                0.10, current_profit, is_short=trade.is_short, leverage=trade.leverage
-            )
-        # À +10% de profit : on sécurise au moins +7%
+            return stoploss_from_open(0.15, current_profit, ...)
+        # À +20% : sécurise +7% (buffer 13%)
         if current_profit >= 0.20:
-            return stoploss_from_open(
-                0.07, current_profit, is_short=trade.is_short, leverage=trade.leverage
-            )
-        # À +10% de profit : on sécurise au moins +3%
-        if current_profit >= 0.10:
-            return stoploss_from_open(
-                0.03, current_profit, is_short=trade.is_short, leverage=trade.leverage
-            )
+            return stoploss_from_open(0.07, current_profit, ...)
+        # À +12% : sécurise +3% (buffer 9%)
+        if current_profit >= 0.12:
+            return stoploss_from_open(0.03, current_profit, ...)
+        return self.stoploss
         # Sinon, on garde le stop initial
         return self.stoploss
 
@@ -545,9 +607,9 @@ class Gc7Strategy001(IStrategy):
     # ------------------- Pour stocker en BD le Régime de Marché
 
     def _compute_market_regime(self) -> str:
-        """Régime basé sur BTC/USD : bull si prix > SMA200, bear sinon."""
+        """Régime basé sur BTC/USDT : bull si prix > SMA200, bear sinon."""
         try:
-            df, _ = self.dp.get_analyzed_dataframe(pair="BTC/USD", timeframe="1d")
+            df, _ = self.dp.get_analyzed_dataframe(pair="BTC/USDT", timeframe="1d")
             if df is None or len(df) < 200:
                 return "unknown"
             last_row = df.iloc[-1]
