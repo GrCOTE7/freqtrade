@@ -2,12 +2,14 @@
 
 ## 1. Le tutoriel principal : `henrylin99/freqtrade-tutorials`
 
-Dépôt GitHub : https://github.com/henrylin99/freqtrade-tutorials
+* [ ] Dépôt GitHub : https://github.com/henrylin99/freqtrade-tutorials
 
 - **30 leçons complètes**, de l'introduction à l'environnement jusqu'aux stratégies avancées.
 - **Parcours débutant (0-3 mois)** : leçons 1 à 10, backtester les stratégies fournies, puis 1–2 semaines de dry-run.
 - **Parcours avancé (3-6 mois)** : approfondir, optimiser, puis seulement envisager le live.
 - Contient aussi une collection de stratégies d'exemple pour observer des structures simples.
+
+* [ ] [Walk-forward < Mariano Latorre](https://github.com/GrCOTE7/FT-QFLRSIPNR-HOPT)
 
 ## 2. Les fondamentaux officiels Freqtrade
 
