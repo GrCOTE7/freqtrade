@@ -41,7 +41,14 @@ from freqtrade.exchange import Exchange, timeframe_to_minutes, timeframe_to_msec
 from freqtrade.exchange.exchange_utils import price_to_precision
 from freqtrade.ft_types import AnnotationType
 from freqtrade.loggers import bufferHandler
-from freqtrade.persistence import CustomDataWrapper, KeyValueStore, Order, PairLocks, Trade
+from freqtrade.persistence import (
+    CustomDataWrapper,
+    KeyValueStore,
+    Order,
+    PairLocks,
+    Trade,
+    WalletHistory,
+)
 from freqtrade.persistence.models import PairLock, custom_data_rpc_wrapper
 from freqtrade.plugins.pairlist.pairlist_helpers import expand_pairlist
 from freqtrade.rpc.fiat_convert import CryptoToFiatConverter
@@ -792,7 +799,9 @@ class RPC:
         Returns the historic balance of the bot
         :return: DataFrame with the balance history and the timestamp of the migration
         """
-        results = read_sql("wallet_history", con=Trade.session.bind, parse_dates=["timestamp"])
+        results = read_sql(
+            select(WalletHistory.__table__), con=Trade.session.bind, parse_dates=["timestamp"]
+        )
 
         results = results.rename({"timestamp": "date"}, axis=1)
         results.loc[:, "__date_ts"] = results.loc[:, "date"].dt.as_unit("ms").astype("int64")
@@ -1037,9 +1046,10 @@ class RPC:
                 # Cancel order - so it is placed anew with a fresh price.
                 self._freqtrade.handle_cancel_exit(trade, order, oo, CANCEL_REASON["FORCE_EXIT"])
 
-        if trade.nr_of_successful_entries == 0 or trade.has_open_orders:
+        if trade.nr_of_successful_entries == 0 or trade.has_open_orders or not trade.is_open:
             # Nothing filled (trade was deleted while cancelling the entry order),
-            # or order cancellation failed - so we can't exit.
+            # order cancellation failed, or the open exit order filled in the meantime
+            # - so we can't exit.
             return False
         # Get current rate and execute sell
 

@@ -1139,10 +1139,13 @@ class LocalTrade:
         """
 
         close_trade_value = self.calc_close_trade_value(rate, amount)
-        if amount is None or open_rate is None:
+        if amount is None and open_rate is None:
             open_trade_value = self.open_trade_value
         else:
-            open_trade_value = self._calc_open_trade_value(amount, open_rate)
+            # Fall back to trade.amount and self.open_rate if necessary
+            open_trade_value = self._calc_open_trade_value(
+                amount or self.amount, open_rate or self.open_rate
+            )
 
         if self.is_short:
             profit_abs = open_trade_value - close_trade_value
@@ -1189,7 +1192,7 @@ class LocalTrade:
         """
         close_trade_value = self.calc_close_trade_value(rate, amount)
 
-        if (amount is None) and (open_rate is None):
+        if amount is None and open_rate is None:
             open_trade_value = self.open_trade_value
         else:
             # Fall back to trade.amount and self.open_rate if necessary
@@ -1307,7 +1310,7 @@ class LocalTrade:
             )
             self.amount = current_amount_tr
             self.stake_amount = float(current_stake) / (self.leverage or 1.0)
-            self.fee_open_cost = self.fee_open * float(self.max_stake_amount)
+            self.fee_open_cost = self.fee_open * float(max_stake_amount)
             self.recalc_open_trade_value()
             if self.stop_loss_pct is not None and self.open_rate is not None:
                 self.adjust_stop_loss(self.open_rate, self.stop_loss_pct)
@@ -1533,6 +1536,7 @@ class LocalTrade:
             LocalTrade.bt_open_open_trade_count += 1
         else:
             LocalTrade.bt_trades.append(trade)
+            LocalTrade.bt_total_profit += trade.close_profit_abs
 
     @staticmethod
     def remove_bt_trade(trade):
@@ -1923,10 +1927,7 @@ class Trade(ModelBase, LocalTrade):
                 select(func.sum(Trade.close_profit_abs)).filter(Trade.is_open.is_(False))
             ).scalar_one()
         else:
-            total_profit = sum(
-                t.close_profit_abs  # type: ignore
-                for t in LocalTrade.get_trades_proxy(is_open=False)
-            )
+            total_profit = LocalTrade.bt_total_profit
         return total_profit or 0
 
     @staticmethod

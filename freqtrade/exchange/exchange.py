@@ -3086,9 +3086,9 @@ class Exchange(LoggingMixin):
 
         # Get candles from cache
         candles = {
-            c: self._expiring_candle_cache[(c[1], lookback_period)].get(c, None)
+            c: v
             for c in pairs
-            if c in self._expiring_candle_cache[(c[1], lookback_period)]
+            if (v := self._expiring_candle_cache[(c[1], lookback_period)].get(c)) is not None
         }
         pairs_to_download = [p for p in pairs if p not in candles]
         for timeframe in timeframes:
@@ -4345,7 +4345,7 @@ class Exchange(LoggingMixin):
         taker_fee_rate = market["taker"] or self._api.describe().get("fees", {}).get(
             "trading", {}
         ).get("taker", 0.001)
-        mm_ratio, _ = self.get_maintenance_ratio_and_amt(pair, stake_amount)
+        mm_ratio, _ = self.get_maintenance_ratio_and_amt(pair, amount * open_rate)
 
         if self.trading_mode == TradingMode.FUTURES and self.margin_mode == MarginMode.ISOLATED:
             if market["inverse"]:

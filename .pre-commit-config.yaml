@@ -11,7 +11,7 @@ repos:
         entry: "python build_helpers/extract_config_json_schema.py"
         language: python
         pass_filenames: false
-        additional_dependencies: ["python-rapidjson", "jsonschema"]
+        additional_dependencies: ["pydantic"]
 
 
   - repo: https://github.com/pre-commit/mirrors-mypy
@@ -32,7 +32,7 @@ repos:
 
   - repo: https://github.com/charliermarsh/ruff-pre-commit
     # Ruff version.
-    rev: 'v0.17.6'
+    rev: 'v0.17.7'
     hooks:
       - id: ruff
       - id: ruff-format
