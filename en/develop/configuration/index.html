@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../images/logo.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -3440,6 +3440,10 @@ In the below case, <code>max_open_trades</code> would be 3 after the merging - a
 <td>Prevent data-download from data.binance.vision. Leaving this as false can greatly speed up downloads, but may be problematic if the site is not available.<br><em>Defaults to <code>false</code></em><br> <strong>Datatype:</strong> Boolean</td>
 </tr>
 <tr>
+<td><code>informative_exchanges</code></td>
+<td>Optional settings for exchanges used for informative data via <code>@informative(..., exchange=...)</code>, keyed by exchange name. Supports <code>trading_mode</code>, <code>ccxt_config</code>, <code>ccxt_async_config</code>, <code>ccxt_sync_config</code>, <code>enable_ws</code> and <code>markets_refresh_interval</code>. Only needed to override defaults. <a href="../strategy-customization/#informative-data-from-other-exchanges">More information</a>.<br> <strong>Datatype:</strong> Dict</td>
+</tr>
+<tr>
 <td><code>experimental.block_bad_exchanges</code></td>
 <td>Block exchanges known to not work with freqtrade. Leave on default unless you want to test if that exchange works now. <br><em>Defaults to <code>true</code>.</em> <br> <strong>Datatype:</strong> Boolean</td>
 </tr>
@@ -4020,7 +4024,8 @@ If it is not set in either Strategy or Configuration, a default of 1000% <code>{
 <h3 id="understand-force_entry_enable">Understand force_entry_enable<a class="headerlink" href="#understand-force_entry_enable" title="Permanent link">&para;</a></h3>
 <p>The <code>force_entry_enable</code> configuration parameter enables the usage of force-enter (<code>/forcelong</code>, <code>/forceshort</code>) commands via Telegram and REST API.
 For security reasons, it's disabled by default, and freqtrade will show a warning message on startup if enabled.
-For example, you can send <code>/forceenter ETH/BTC</code> to the bot, which will result in freqtrade buying the pair and holds it until a regular exit-signal (ROI, stoploss, /forceexit) appears.</p>
+For example, you can send <code>/forceenter ETH/BTC</code> to the bot, which will result in freqtrade buying the pair and holds it until a regular exit-signal (ROI, stoploss, /forceexit) appears.
+Force entries bypass the strategy's entry signals, but not its direction: short entries (<code>/forceshort</code>, or <code>side=short</code> via the REST API) require a strategy that can short (<code>can_short = True</code>).</p>
 <p>This can be dangerous with some strategies, so use with care.</p>
 <p>See <a href="../telegram-usage/">the telegram documentation</a> for details on usage.</p>
 <h3 id="ignoring-expired-candles">Ignoring expired candles<a class="headerlink" href="#ignoring-expired-candles" title="Permanent link">&para;</a></h3>
